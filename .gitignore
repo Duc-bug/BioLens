@@ -36,8 +36,10 @@ storage/embeddings/*_v3_sota.json
 storage/reports/*_v3_sota.json
 storage/checkpoints/v3_sota_backup/
 
-# Local manuscript drafts
+# Local manuscript drafts & personal notes
 ieee_paper/
+docs/build_glossary_docx.py
+docs/Tu_Dien_Thuat_Ngu_va_Viet_Tat_BioLens.docx
 
 # IDE settings
 .vscode/

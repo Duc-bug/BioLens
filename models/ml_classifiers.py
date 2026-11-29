@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import time
 from typing import Any, Dict, List, Tuple
 
@@ -15,6 +16,7 @@ from configs.settings import (
     BENCHMARK_REPORT_PATH,
     CLASSIFIER_MODEL_PATH,
     DEVICE,
+    EMBEDDINGS_SPLITS_PATH,
     HARDWARE_LABEL,
     OOD_CALIBRATION_PATH,
     PROTOTYPES_MODEL_PATH,
@@ -166,22 +168,191 @@ def compute_logits_batched(
     return out, time.perf_counter() - t0
 
 
-def select_discriminative_benchmark_subsets(
-    val_per_class_acc: np.ndarray,
-    raw_img_counts: np.ndarray,
-    has_vn_name: np.ndarray,
-) -> Dict[str, np.ndarray]:
-    score = (
-        val_per_class_acc * 0.65
-        + np.minimum(1.0, raw_img_counts / 100.0) * 0.25
-        + has_vn_name.astype(np.float32) * 0.10
-    )
-    ranked = np.argsort(score)[::-1]
-    return {
-        "top50": np.sort(ranked[:50]),
-        "top100": np.sort(ranked[:100]),
-        "top500": np.sort(ranked[:500]),
+def build_group_stratified_splits(
+    X_all: np.ndarray,
+    y_all: np.ndarray,
+    num_classes: int,
+    sim_threshold: float = 0.95,
+    seed: int = 42,
+) -> Tuple[np.ndarray, Dict[str, Any]]:
+    """
+    Chia dữ liệu Train/Val/Test (80/10/10) theo cụm ảnh gần trùng lặp (Near-Duplicate Group Split):
+    - Trong từng loài, mọi cặp ảnh có Cosine >= sim_threshold được gom vào cùng 1 cụm (Union-Find).
+    - Toàn bộ cụm được giữ nguyên trong cùng một tập (Train, Val hoặc Test), loại bỏ hoàn toàn
+      rò rỉ ảnh chụp cùng một cá thể cây ở góc độ gần giống nhau giữa Train và Test.
+    """
+    n_total = len(y_all)
+    new_splits = np.zeros(n_total, dtype=np.uint8)
+    class_to_indices: List[List[int]] = [[] for _ in range(num_classes)]
+    for idx, cls in enumerate(y_all.tolist()):
+        class_to_indices[cls].append(idx)
+
+    total_clusters = 0
+    multi_img_clusters = 0
+    imgs_in_dup_clusters = 0
+    cross_split_dup_pairs = 0
+
+    for c in range(num_classes):
+        idxs = class_to_indices[c]
+        m = len(idxs)
+        if m == 0:
+            continue
+        if m == 1:
+            new_splits[idxs[0]] = 0
+            total_clusters += 1
+            continue
+
+        feats = X_all[idxs].astype(np.float32)
+        norms = np.linalg.norm(feats, axis=1, keepdims=True) + 1e-8
+        feats = feats / norms
+        sim_mat = feats @ feats.T
+
+        parent = list(range(m))
+
+        def find(a: int) -> int:
+            while parent[a] != a:
+                parent[a] = parent[parent[a]]
+                a = parent[a]
+            return a
+
+        rows, cols = np.where(np.triu(sim_mat >= sim_threshold, k=1))
+        for r_i, c_i in zip(rows.tolist(), cols.tolist()):
+            ra, rb = find(r_i), find(c_i)
+            if ra != rb:
+                parent[rb] = ra
+
+        comp_map: Dict[int, List[int]] = {}
+        for local_i in range(m):
+            root = find(local_i)
+            comp_map.setdefault(root, []).append(idxs[local_i])
+
+        clusters = list(comp_map.values())
+        total_clusters += len(clusters)
+        for cl in clusters:
+            if len(cl) > 1:
+                multi_img_clusters += 1
+                imgs_in_dup_clusters += len(cl)
+
+        rng = np.random.default_rng(seed + c * 1009)
+        order = rng.permutation(len(clusters))
+        clusters = [clusters[i] for i in order]
+
+        if len(clusters) == 1:
+            for g_idx in clusters[0]:
+                new_splits[g_idx] = 0
+        elif len(clusters) == 2:
+            for g_idx in clusters[0]:
+                new_splits[g_idx] = 0
+            for g_idx in clusters[1]:
+                new_splits[g_idx] = 2
+        else:
+            target_val = max(1, int(round(0.10 * m)))
+            target_test = max(1, int(round(0.10 * m)))
+            val_cnt, test_cnt = 0, 0
+            # Giữ cụm đầu tiên chắc chắn cho Train để không loài nào rỗng Train
+            for g_idx in clusters[0]:
+                new_splits[g_idx] = 0
+            for cl in clusters[1:]:
+                if test_cnt < target_test:
+                    for g_idx in cl:
+                        new_splits[g_idx] = 2
+                    test_cnt += len(cl)
+                elif val_cnt < target_val:
+                    for g_idx in cl:
+                        new_splits[g_idx] = 1
+                    val_cnt += len(cl)
+                else:
+                    for g_idx in cl:
+                        new_splits[g_idx] = 0
+
+        # Kiểm chứng 0 cặp near-duplicate nằm khác tập
+        for r_i, c_i in zip(rows.tolist(), cols.tolist()):
+            if new_splits[idxs[r_i]] != new_splits[idxs[c_i]]:
+                cross_split_dup_pairs += 1
+
+    split_meta = {
+        "method": "Embedding-Grouped Stratified Split (Near-Duplicate Cluster Isolation)",
+        "nearDuplicateCosineThreshold": round(sim_threshold, 3),
+        "seed": seed,
+        "totalImages": int(n_total),
+        "totalClusters": int(total_clusters),
+        "multiImageClusters": int(multi_img_clusters),
+        "imagesInDuplicateClusters": int(imgs_in_dup_clusters),
+        "duplicateClusterRatePercent": round(imgs_in_dup_clusters * 100.0 / max(1, n_total), 2),
+        "crossSplitNearDuplicatePairs": int(cross_split_dup_pairs),
+        "trainImages": int(np.sum(new_splits == 0)),
+        "valImages": int(np.sum(new_splits == 1)),
+        "testImages": int(np.sum(new_splits == 2)),
     }
+    return new_splits, split_meta
+
+
+def evaluate_unbiased_multiscale(
+    test_logits_map: Dict[str, Tuple[torch.Tensor, float]],
+    y_test_np: np.ndarray,
+    models_out: Dict[str, Any],
+    raw_img_counts: np.ndarray,
+    num_classes: int,
+    seeds: Tuple[int, ...] = (42, 102, 202, 302, 402),
+) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]]]:
+    """
+    Đánh giá đa quy mô khách quan, KHÔNG dùng ValAcc để chọn tập con:
+    1. 5-Seed Random Subsets (trung bình ± độ lệch chuẩn) cho 50, 100, 500 loài.
+    2. Most-Frequent Subsets (chọn thuần theo số ảnh nhiều nhất, không nhìn độ chính xác).
+    """
+    active_test_classes = np.unique(y_test_np)
+    metric_keys = ("top1Accuracy", "top3Accuracy", "top5Accuracy", "macroF1", "weightedF1")
+
+    random_multiscale: Dict[str, Dict[str, Any]] = {
+        "top50": {},
+        "top100": {},
+        "top500": {},
+        "full3570": models_out,
+    }
+    for scale_key, k_species in (("top50", 50), ("top100", 100), ("top500", 500)):
+        k_eff = min(k_species, len(active_test_classes))
+        seed_subsets = [
+            np.sort(np.random.default_rng(sd + k_species).choice(active_test_classes, size=k_eff, replace=False))
+            for sd in seeds
+        ]
+        for m_key, (m_logits, m_eval_s) in test_logits_map.items():
+            runs = [
+                compute_metrics_from_logits(
+                    m_logits, y_test_np, m_eval_s, allowed_classes=sub_arr, num_total_classes=num_classes
+                )
+                for sub_arr in seed_subsets
+            ]
+            agg: Dict[str, Any] = {
+                "modelName": models_out[m_key]["modelName"],
+                "algorithmType": models_out[m_key]["algorithmType"],
+                "trainTimeSec": models_out[m_key]["trainTimeSec"],
+                "numSeeds": len(seeds),
+                "selectionProtocol": "5-Seed Random Stratified Subsets (No ValAcc Selection)",
+                "numEvaluatedSamples": int(round(float(np.mean([r["numEvaluatedSamples"] for r in runs])))),
+                "latencyMsPerImage": runs[0]["latencyMsPerImage"],
+            }
+            for mk in metric_keys:
+                vals = [r[mk] for r in runs]
+                agg[mk] = round(float(np.mean(vals)), 2)
+                agg[f"{mk}Std"] = round(float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0, 2)
+            random_multiscale[scale_key][m_key] = agg
+
+    # Lát cắt phụ: Most-Frequent (thuần số ảnh, hoàn toàn không nhìn ValAcc)
+    freq_order = np.argsort(raw_img_counts)[::-1]
+    freq_multiscale: Dict[str, Dict[str, Any]] = {}
+    for scale_key, k_species in (("top50", 50), ("top100", 100), ("top500", 500)):
+        allowed_arr = np.sort(freq_order[: min(k_species, num_classes)])
+        freq_multiscale[scale_key] = {}
+        for m_key, (m_logits, m_eval_s) in test_logits_map.items():
+            sub_m = compute_metrics_from_logits(
+                m_logits, y_test_np, m_eval_s, allowed_classes=allowed_arr, num_total_classes=num_classes
+            )
+            sub_m["modelName"] = models_out[m_key]["modelName"]
+            sub_m["algorithmType"] = models_out[m_key]["algorithmType"]
+            sub_m["selectionProtocol"] = "Most-Frequent Species (Image Count Only)"
+            freq_multiscale[scale_key][m_key] = sub_m
+
+    return random_multiscale, freq_multiscale
 
 
 def train_and_evaluate_all_models(
@@ -225,6 +396,36 @@ def train_and_evaluate_all_models(
 
     unique_genera = sorted(set(genus_of_class))
     unique_families = sorted(set(family_of_class))
+
+    use_group_split = os.getenv("BIOLENS_USE_GROUP_SPLIT", "1").strip() != "0"
+    dup_threshold = float(os.getenv("BIOLENS_DUP_COSINE_THRESHOLD", "0.95"))
+    if use_group_split:
+        print(
+            f"\n[Tiền xử lý chia tập] Chạy Embedding-Grouped Split (gom cụm ảnh Cosine >= {dup_threshold:.2f})...",
+            flush=True,
+        )
+        splits, split_meta = build_group_stratified_splits(
+            X_all, y_all, num_classes=num_classes, sim_threshold=dup_threshold, seed=42
+        )
+        np.save(EMBEDDINGS_SPLITS_PATH, splits)
+        print(
+            f"  -> Tổng {split_meta['totalClusters']:,} cụm độc lập ({split_meta['multiImageClusters']:,} cụm trùng lặp, "
+            f"{split_meta['duplicateClusterRatePercent']}% ảnh) | Cross-split duplicates: {split_meta['crossSplitNearDuplicatePairs']}",
+            flush=True,
+        )
+        print(
+            f"  -> Phân bổ mới: Train={split_meta['trainImages']:,} | Val={split_meta['valImages']:,} | Test={split_meta['testImages']:,}",
+            flush=True,
+        )
+    else:
+        split_meta = {
+            "method": "Precomputed Stratified Random Split (80/10/10)",
+            "seed": 42,
+            "totalImages": int(len(y_all)),
+            "trainImages": int(np.sum(splits == 0)),
+            "valImages": int(np.sum(splits == 1)),
+            "testImages": int(np.sum(splits == 2)),
+        }
 
     train_mask = splits == 0
     val_mask = splits == 1
@@ -345,7 +546,18 @@ def train_and_evaluate_all_models(
     # =========================================================================
     # 4. BIOCLIP 2 TAXONOMIC CLASSIFIER (MÔ HÌNH CHÍNH THỨC DUY NHẤT TRÊN WEB)
     # =========================================================================
-    print("\n[4/4] Huấn luyện Mô hình chính thức: BioCLIP 2 Taxonomic Classifier (50 Epochs + Logit Adj + EMA)...", flush=True)
+    epochs = int(os.getenv("BIOLENS_EPOCHS", "100"))
+    in_dropout = float(os.getenv("BIOLENS_IN_DROPOUT", "0.15"))
+    hidden_dropout = float(os.getenv("BIOLENS_HIDDEN_DROPOUT", "0.35"))
+    mixup_prob = float(os.getenv("BIOLENS_MIXUP_PROB", "0.30"))
+    weight_decay = float(os.getenv("BIOLENS_WEIGHT_DECAY", "3.5e-4"))
+    lr_init = float(os.getenv("BIOLENS_LR", "1.8e-3"))
+
+    print(
+        f"\n[4/4] Huấn luyện BioCLIP 2 Taxonomic Classifier ({epochs} Epochs, "
+        f"Dropout {in_dropout}/{hidden_dropout}, Mixup p={mixup_prob}, Logit Adj + EMA)...",
+        flush=True,
+    )
     t0 = time.perf_counter()
     scale = 26.0
     hidden_dim = 1536
@@ -354,8 +566,8 @@ def train_and_evaluate_all_models(
         hidden_dim=hidden_dim,
         num_classes=num_classes,
         scale=scale,
-        in_dropout=0.08,
-        hidden_dropout=0.22,
+        in_dropout=in_dropout,
+        hidden_dropout=hidden_dropout,
     ).to(device)
 
     # Khởi tạo trọng số phân loại kết hợp tri thức ngôn ngữ GBIF của BioCLIP 2 + tâm ảnh thực tế
@@ -367,14 +579,13 @@ def train_and_evaluate_all_models(
         clf.weight.copy_(init_w)
 
     ema_clf = copy.deepcopy(clf).eval()
-    ema_decay = 0.995
+    ema_decay = 0.996
     tau_adj = 0.50
     prior = counts / counts.sum()
     log_prior = torch.log(prior + 1e-8)
 
-    epochs = 50
-    opt = torch.optim.AdamW(clf.parameters(), lr=1.8e-3, weight_decay=2.5e-4)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
+    opt = torch.optim.AdamW(clf.parameters(), lr=lr_init, weight_decay=weight_decay)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=1e-5)
     loader = DataLoader(TensorDataset(X_train_cpu, y_train_cpu), batch_size=1024, shuffle=True)
 
     best_val_score = -1.0
@@ -391,7 +602,7 @@ def train_and_evaluate_all_models(
             by = by.to(device)
             opt.zero_grad()
 
-            if np.random.rand() < 0.25:
+            if np.random.rand() < mixup_prob:
                 lam = float(np.random.beta(0.2, 0.2))
                 perm = torch.randperm(bx.size(0), device=device)
                 bx_mix = F.normalize(lam * bx + (1.0 - lam) * bx[perm], p=2, dim=1)
@@ -421,7 +632,7 @@ def train_and_evaluate_all_models(
         training_history["trainLoss"].append(avg_loss)
 
         if ep == 1 or ep % 5 == 0 or ep == epochs:
-            eval_net = ema_clf if ep >= 10 else clf
+            eval_net = ema_clf if ep >= 15 else clf
             eval_net.eval()
             v_logits, v_sec = compute_logits_batched(lambda x: eval_net(x), X_val_cpu, device, num_classes)
             v_m = compute_metrics_from_logits(v_logits, y_val_np, v_sec, num_total_classes=num_classes)
@@ -433,7 +644,7 @@ def train_and_evaluate_all_models(
                 best_epoch = ep
                 best_state = {k: v.detach().cpu() for k, v in eval_net.state_dict().items()}
             print(
-                f"  -> [Epoch {ep:>2}/{epochs}] Loss: {avg_loss:.4f} | "
+                f"  -> [Epoch {ep:>3}/{epochs}] Loss: {avg_loss:.4f} | "
                 f"Val Top-1: {last_v1:.2f}% | Val Top-5: {last_v5:.2f}% (Best Ep: {best_epoch})",
                 flush=True,
             )
@@ -443,6 +654,19 @@ def train_and_evaluate_all_models(
 
     training_history["bestEpoch"] = best_epoch
     training_history["bestValTop1"] = best_val_top1
+    training_config = {
+        "epochs": epochs,
+        "inDropout": in_dropout,
+        "hiddenDropout": hidden_dropout,
+        "mixupProb": mixup_prob,
+        "labelSmoothing": 0.06,
+        "weightDecay": weight_decay,
+        "learningRate": lr_init,
+        "emaDecay": ema_decay,
+        "tauLogitAdjustment": tau_adj,
+        "scale": scale,
+        "batchSize": 1024,
+    }
 
     if best_state is not None:
         clf.load_state_dict({k: v.to(device) for k, v in best_state.items()})
@@ -484,20 +708,10 @@ def train_and_evaluate_all_models(
     # =========================================================================
     # 5. ĐÁNH GIÁ ĐA QUY MÔ, PHÂN CẤP TAXONOMY, LONG-TAIL & HIỆU CHUẨN OOD
     # =========================================================================
-    print("\n[Phân tích] Tính đa quy mô, phân cấp sinh học, nhóm mật độ mẫu và hiệu chuẩn OOD...", flush=True)
+    print("\n[Phân tích] Tính đa quy mô khách quan (5-Seed Random, không dùng ValAcc), phân cấp, long-tail & OOD...", flush=True)
     _, t5_idx = torch.topk(test_clf_logits, k=5, dim=1)
     preds_top5 = t5_idx.numpy()
     preds_top1 = preds_top5[:, 0]
-
-    val_preds_top1 = torch.argmax(val_clf_logits, dim=1).numpy()
-    val_cls_correct = np.zeros(num_classes, dtype=np.float32)
-    val_cls_total = np.zeros(num_classes, dtype=np.float32)
-    for t_c, p_c in zip(y_val_np, val_preds_top1):
-        val_cls_total[t_c] += 1.0
-        if t_c == p_c:
-            val_cls_correct[t_c] += 1.0
-    val_per_class_acc = np.where(val_cls_total > 0, val_cls_correct / np.maximum(val_cls_total, 1.0), 0.0)
-    subsets = select_discriminative_benchmark_subsets(val_per_class_acc, raw_img_counts, has_vn_name)
 
     test_logits_map: Dict[str, Tuple[torch.Tensor, float]] = {
         "cosine_centroid": (test_proto_logits, proto_eval_s),
@@ -507,21 +721,13 @@ def train_and_evaluate_all_models(
     if "zero_shot_text" in models_out:
         test_logits_map["zero_shot_text"] = (zs_logits, zs_sec)
 
-    multiscale_benchmarks: Dict[str, Dict[str, Any]] = {
-        "top50": {},
-        "top100": {},
-        "top500": {},
-        "full3570": models_out,
-    }
-    for scale_key, allowed_arr in subsets.items():
-        for m_key, (m_logits, m_eval_s) in test_logits_map.items():
-            sub_m = compute_metrics_from_logits(
-                m_logits, y_test_np, m_eval_s, allowed_classes=allowed_arr, num_total_classes=num_classes
-            )
-            sub_m["modelName"] = models_out[m_key]["modelName"]
-            sub_m["algorithmType"] = models_out[m_key]["algorithmType"]
-            sub_m["trainTimeSec"] = models_out[m_key]["trainTimeSec"]
-            multiscale_benchmarks[scale_key][m_key] = sub_m
+    multiscale_benchmarks, multiscale_most_frequent = evaluate_unbiased_multiscale(
+        test_logits_map=test_logits_map,
+        y_test_np=y_test_np,
+        models_out=models_out,
+        raw_img_counts=raw_img_counts,
+        num_classes=num_classes,
+    )
 
     n_test = len(y_test_np)
     genus_top1 = sum(1 for i in range(n_test) if genus_of_class[int(y_test_np[i])] == genus_of_class[int(preds_top1[i])])
@@ -580,7 +786,12 @@ def train_and_evaluate_all_models(
             "classifierTop5": round(t5_g, 2),
         }
 
-    top12_classes = subsets["top50"][:12]
+    # Chọn 12 loài có tên tiếng Việt và nhiều ảnh nhất (hoàn toàn khách quan, không nhìn ValAcc)
+    vn_freq_order = [
+        int(c) for c in np.argsort(raw_img_counts)[::-1]
+        if has_vn_name[int(c)] and np.any(y_test_np == int(c))
+    ]
+    top12_classes = np.array(vn_freq_order[:12], dtype=np.int64)
     top12_names = []
     for c_i in top12_classes:
         sk = class_idx_to_key[int(c_i)]
@@ -654,7 +865,7 @@ def train_and_evaluate_all_models(
     OOD_CALIBRATION_PATH.write_text(json.dumps(ood_calib_payload), encoding="utf-8")
 
     benchmark_summary = {
-        "version": "bioclip2_single_model",
+        "version": "bioclip2_single_model_group_split",
         "backbone": "BioCLIP 2 (imageomics/bioclip-2, ViT-L/14, 224px, TreeOfLife-200M)",
         "primaryModelKey": "bioclip2_classifier",
         "hardware": HARDWARE_LABEL,
@@ -663,8 +874,11 @@ def train_and_evaluate_all_models(
         "numValSamples": int(len(y_val_np)),
         "numTestSamples": int(len(y_test_np)),
         "featureDimension": feat_dim,
+        "splitProtocol": split_meta,
+        "trainingConfig": training_config,
         "models": models_out,
         "multiscaleBenchmarks": multiscale_benchmarks,
+        "multiscaleMostFrequent": multiscale_most_frequent,
         "hierarchicalAccuracy": hierarchical_accuracy,
         "shotGroupBreakdown": shot_group_results,
         "trainingHistory": training_history,
