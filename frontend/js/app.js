@@ -377,16 +377,40 @@ document.addEventListener("DOMContentLoaded", () => {
         oodBannerCard.classList.toggle("accepted", isAccepted);
         oodBannerCard.classList.toggle("rejected", !isAccepted);
 
-        oodStatusBadge.textContent = isAccepted
-            ? "✓ Đã nhận diện loài thực vật"
-            : "Không nhận diện được là Hoa / Thực vật";
-
         if (isAccepted) {
+            oodStatusBadge.textContent = "✓ Đã nhận diện loài thực vật";
             oodBannerMessage.textContent = data.message || "Đã nhận diện thành công loài thực vật trong cơ sở dữ liệu.";
             if (rejectedTipsBox) rejectedTipsBox.classList.add("hidden");
         } else {
-            oodBannerMessage.textContent =
-                "Hệ thống phát hiện đối tượng ngoài phạm vi thực vật học (ví dụ: động vật, con người, đồ vật).";
+            const stage = ood.rejectedStage || "";
+            const rawReason = (ood.rejectionReason || data.message || "").trim();
+
+            if (stage === "STAGE_0_IMAGE_QUALITY") {
+                oodStatusBadge.textContent = "Chất lượng ảnh chưa đạt yêu cầu";
+                oodBannerMessage.textContent = rawReason || "Ảnh bị mờ nhòe, quá tối hoặc thiếu chi tiết để nhận diện.";
+            } else if (stage === "STAGE_1_DOMAIN_GATE") {
+                if (rawReason.includes("năng lượng không gian thực vật")) {
+                    oodStatusBadge.textContent = "Không khớp mẫu thực vật tự nhiên";
+                    oodBannerMessage.textContent =
+                        "Ảnh không khớp với đặc trưng thực vật hoặc nấm sống tự nhiên — có thể đây là hoa giả / cây trang trí nhân tạo, ảnh dính nhiều bối cảnh trong phòng hoặc đối tượng ngoài phạm vi thực vật học.";
+                } else {
+                    oodStatusBadge.textContent = "Phát hiện đối tượng ngoài phạm vi thực vật";
+                    const extraHint = (rawReason.includes("con người") || rawReason.includes("nội thất"))
+                        ? " Lưu ý: nếu bạn đang cầm mẫu cây hoặc chụp hoa giả/cây trang trí, vui lòng chỉ chụp cận cảnh thực vật sống tự nhiên."
+                        : "";
+                    oodBannerMessage.textContent =
+                        (rawReason || "Hệ thống phát hiện đối tượng ngoài phạm vi thực vật học (con người, động vật, màn hình hoặc đồ vật).") + extraHint;
+                }
+            } else if (stage === "STAGE_2_OPENSET_THRESHOLD") {
+                oodStatusBadge.textContent = "Không đủ độ tin cậy để định danh";
+                oodBannerMessage.textContent =
+                    (rawReason || "Mẫu ảnh không khớp rõ ràng với 3.570 loài thực vật và nấm trong cơ sở dữ liệu.") +
+                    " Có thể đây là hoa giả/cây trang trí nhân tạo, ảnh chụp quá xa hoặc loài chưa có trong danh mục.";
+            } else {
+                oodStatusBadge.textContent = "Không nhận diện được là Hoa / Thực vật";
+                oodBannerMessage.textContent =
+                    rawReason || "Đối tượng không phù hợp với phạm vi 3.570 loài thực vật và nấm sống tự nhiên.";
+            }
             if (rejectedTipsBox) rejectedTipsBox.classList.remove("hidden");
         }
 
@@ -396,16 +420,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const chips = [];
         if (data.inferenceTimeMs !== undefined) {
-            chips.push(`Thời gian xử lý GPU: ${data.inferenceTimeMs} ms`);
+            chips.push(`Thời gian xử lý: ${data.inferenceTimeMs} ms`);
         }
         if (qMetrics.laplacianVar !== undefined) {
             chips.push(`Độ nét Laplacian: ${qMetrics.laplacianVar}`);
         }
+        if (s1.subspaceEnergy !== undefined) {
+            chips.push(`Tầng 1 (PCA 64D): ${(s1.subspaceEnergy * 100).toFixed(1)}%`);
+        }
         if (s1.botanicalDomainScore !== undefined) {
-            chips.push(`Tầng 1 (Miền Thực vật): ${(s1.botanicalDomainScore * 100).toFixed(1)}%`);
+            chips.push(`Tầng 1 (Zero-Shot): ${(s1.botanicalDomainScore * 100).toFixed(1)}%`);
         }
         if (s2.maxCosineSimilarity !== undefined) {
-            chips.push(`Tầng 2 (Cosine Similarity): ${(s2.maxCosineSimilarity * 100).toFixed(1)}%`);
+            chips.push(`Tầng 2 (Cosine): ${(s2.maxCosineSimilarity * 100).toFixed(1)}%`);
+        }
+        if (s2.maxLogit !== undefined && s2.maxLogit !== null) {
+            chips.push(`MaxLogit: ${s2.maxLogit}`);
         }
         if (s2.threshold !== undefined) {
             chips.push(`Ngưỡng Cosine: ${(s2.threshold * 100).toFixed(1)}%`);
@@ -1178,14 +1208,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const container = document.getElementById("nutraHealthChipsContainer");
         if (!container) return;
 
-        // Chỉ chọn lọc 6 nhu cầu sức khỏe thiết yếu, phổ biến nhất trong đời sống
+        // 12 nhóm bệnh & triệu chứng phổ biến để tra cứu nhanh
         const PRIMARY_PRACTICAL_GOALS = [
-            { id: "an_than_ngu_ngon", label: "😴 Mất Ngủ, Khó Ngủ", query: "trị mất ngủ khó ngủ" },
-            { id: "thanh_nhiet_giai_doc", label: "🧊 Thanh Nhiệt, Mát Gan", query: "thanh nhiệt mát gan" },
-            { id: "bo_khi_duong_huyet", label: "💪 Bồi Bổ Sau Ốm, Mệt Mỏi", query: "bồi bổ khí huyết mệt mỏi" },
-            { id: "nhuan_phe_tri_ho", label: "🫁 Trị Ho Khan, Rát Họng", query: "trị ho khan rát họng" },
-            { id: "kien_ty_tieu_hoa", label: "🫖 Đầy Bụng, Tiêu Hóa Kém", query: "đầy bụng tiêu hóa kém" },
-            { id: "khu_phong_xuong_khop", label: "🦴 Đau Nhức Xương Khớp", query: "đau nhức xương khớp" },
+            { id: "an_than_ngu_ngon", label: "😴 Mất Ngủ, Khó Ngủ", query: "trị mất ngủ khó ngủ an thần" },
+            { id: "thanh_nhiet_giai_doc", label: "🧊 Thanh Nhiệt, Mát Gan", query: "thanh nhiệt mát gan giải độc" },
+            { id: "dau_dau_tien_dinh", label: "🤕 Đau Đầu, Hoa Mắt", query: "đau đầu thiếu máu hoa mắt chóng mặt" },
+            { id: "nhuan_phe_tri_ho", label: "🫁 Ho Khan, Rát Họng", query: "trị ho khan rát họng viêm họng" },
+            { id: "cam_cum_giai_cam", label: "🤧 Cảm Cúm, Giải Cảm", query: "cảm cúm giải cảm ho sốt lạnh" },
+            { id: "khu_phong_xuong_khop", label: "🦴 Đau Lưng, Xương Khớp", query: "đau lưng đau nhức xương khớp phong thấp" },
+            { id: "kien_ty_tieu_hoa", label: "🫖 Đầy Bụng, Tiêu Hóa", query: "đầy bụng tiêu hóa kém chậm tiêu" },
+            { id: "dau_bung_di_ngoai", label: "🤢 Đau Bụng, Đi Ngoài", query: "đau bụng đi ngoài kiết lỵ đại tràng" },
+            { id: "bo_khi_duong_huyet", label: "💪 Bồi Bổ Sau Ốm", query: "bồi bổ khí huyết mệt mỏi suy nhược" },
+            { id: "ha_ap_tim_mach", label: "❤️ Huyết Áp, Mỡ Máu", query: "cao huyết áp mỡ máu tim mạch" },
+            { id: "ich_than_bo_tinh", label: "💧 Bổ Thận, Lợi Tiểu", query: "bổ thận lợi tiểu tiểu đêm mỏi lưng" },
+            { id: "nhiet_mieng_mun_nhot", label: "🌿 Nhiệt Miệng, Mụn Nhọt", query: "nhiệt miệng mụn nhọt nóng trong" },
         ];
 
         container.innerHTML = PRIMARY_PRACTICAL_GOALS.map(g => `
@@ -1327,7 +1363,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderNutraCards(candidates) {
         const resultsGrid = document.getElementById("nutraResultsGrid");
+        const resultsMeta = document.getElementById("nutraResultsMeta");
         if (!resultsGrid) return;
+
+        const curQuery = (document.getElementById("nutraSearchInput")?.value || "").trim();
+        if (resultsMeta) {
+            if (candidates.length > 0) {
+                resultsMeta.textContent = curQuery
+                    ? `Tìm thấy ${candidates.length} món ăn & trà thảo mộc phù hợp cho "${curQuery}"`
+                    : `Hiển thị ${candidates.length} món ăn & trà thảo mộc tiêu biểu`;
+                resultsMeta.classList.remove("hidden");
+            } else {
+                resultsMeta.classList.add("hidden");
+            }
+        }
 
         if (candidates.length === 0) {
             resultsGrid.innerHTML = `
@@ -1360,6 +1409,21 @@ document.addEventListener("DOMContentLoaded", () => {
             const badgeClass = isTonic ? "nutra-badge-tonic" : (c.edibilityGrade === "BEVERAGE_INFUSION" ? "nutra-badge-infusion" : "nutra-badge-spice");
             const badgeText = isTonic ? "🍲 Canh / Cháo Tiềm" : (c.edibilityGrade === "BEVERAGE_INFUSION" ? "🍵 Trà Thảo Mộc" : "🌿 Gia Vị");
 
+            const cautionText = (c.contraindications && c.contraindications.length > 0)
+                ? c.contraindications.join(" • ")
+                : (r.cautions || "");
+
+            const infoRows = [];
+            if (c.partsUsed) {
+                infoRows.push(`<span><strong>Bộ phận dùng:</strong> ${c.partsUsed}</span>`);
+            }
+            if (c.traditionalProperties) {
+                infoRows.push(`<span><strong>Tính vị:</strong> ${c.traditionalProperties}</span>`);
+            }
+            if (r.optimal_timing) {
+                infoRows.push(`<span><strong>Thời điểm dùng:</strong> ${r.optimal_timing}</span>`);
+            }
+
             return `
                 <article class="nutra-recipe-card" style="display:flex;flex-direction:column;justify-content:space-between;">
                     <div>
@@ -1369,10 +1433,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         </div>
 
                         <h3 class="nutra-recipe-title">${r.title}</h3>
-                        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+                        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">
                             <em>Loài: ${c.primaryVietnameseName} (${c.canonicalName})</em>
                         </div>
                         <div class="nutra-recipe-benefit">🎯 ${r.target_benefit}</div>
+
+                        ${infoRows.length > 0 ? `<div class="nutra-meta-facts">${infoRows.join("")}</div>` : ""}
 
                         <div class="nutra-section-header">Thành phần phối ngũ:</div>
                         <ul class="nutra-ingredient-list">
@@ -1385,9 +1451,9 @@ document.addEventListener("DOMContentLoaded", () => {
                             ${r.step_by_step.slice(0, 2).map(s => `<li>${s}</li>`).join("")}
                         </ol>
 
-                        ${c.contraindications && c.contraindications.length > 0 ? `
+                        ${cautionText ? `
                             <div class="nutra-cautions-box">
-                                <strong>Lưu ý kỵ:</strong> ${c.contraindications.join(" • ")}
+                                <strong>Lưu ý an toàn:</strong> ${cautionText}
                             </div>
                         ` : ""}
                     </div>
@@ -1443,15 +1509,60 @@ document.addEventListener("DOMContentLoaded", () => {
     const nutraQaResultBox = document.getElementById("nutraQaResultBox");
     const nutraQaResultContent = document.getElementById("nutraQaResultContent");
 
+    function formatQaMarkdown(rawText) {
+        const escapeHtml = (s) =>
+            s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const inlineFmt = (s) =>
+            escapeHtml(s)
+                .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                .replace(/\*(.+?)\*/g, "<em>$1</em>");
+
+        const lines = (rawText || "").replace(/\r\n/g, "\n").split("\n");
+        let html = "";
+        let inList = false;
+
+        const closeList = () => {
+            if (inList) {
+                html += "</ul>";
+                inList = false;
+            }
+        };
+
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) {
+                closeList();
+                continue;
+            }
+            if (/^#{1,4}\s+/.test(line)) {
+                closeList();
+                const heading = line.replace(/^#{1,4}\s+/, "");
+                html += `<h4 class="qa-section-heading">${inlineFmt(heading)}</h4>`;
+            } else if (/^[-*•]\s+/.test(line)) {
+                if (!inList) {
+                    html += "<ul>";
+                    inList = true;
+                }
+                const item = line.replace(/^[-*•]\s+/, "");
+                html += `<li>${inlineFmt(item)}</li>`;
+            } else {
+                closeList();
+                html += `<p>${inlineFmt(line)}</p>`;
+            }
+        }
+        closeList();
+        return html;
+    }
+
     async function executeNutraQa(questionText) {
         const q = (questionText || "").trim();
         if (!q || !nutraQaResultBox || !nutraQaResultContent) return;
 
-        nutraQaResultBox.classList.remove("hidden");
+        nutraQaResultBox.classList.remove("hidden", "qa-danger");
         nutraQaResultContent.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);">
                 <div class="spinner" style="width:20px;height:20px;"></div>
-                <span>Đang tra cứu dữ liệu Dược điển và dân gian chuẩn xác...</span>
+                <span>Đang tra cứu và tổng hợp câu trả lời chi tiết...</span>
             </div>
         `;
 
@@ -1465,12 +1576,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const data = await resp.json();
 
-            // Định dạng markdown cơ bản sang HTML
-            let formattedAnswer = (data.answer || "")
-                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-                .replace(/\*(.*?)\*/g, "<em>$1</em>")
-                .replace(/\n\n/g, "<br/><br/>")
-                .replace(/\n/g, "<br/>");
+            const rawAnswer = data.answer || "";
+            const isDanger = /CẢNH BÁO NGUY HIỂM|TUYỆT ĐỐI KHÔNG|KỊCH ĐỘC|CẤM ĂN UỐNG/i.test(rawAnswer);
+            nutraQaResultBox.classList.toggle("qa-danger", isDanger);
+
+            const formattedAnswer = formatQaMarkdown(rawAnswer);
 
             let extraHtml = "";
 
@@ -1502,8 +1612,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             nutraQaResultContent.innerHTML = `
                 <div>
-                    <div style="font-size:14px;line-height:1.7;">${formattedAnswer}</div>
+                    <div class="qa-answer-body">${formattedAnswer}</div>
                     ${extraHtml}
+                    <div class="qa-answer-disclaimer">
+                        Lưu ý: Thông tin mang tính tham khảo theo kinh nghiệm dân gian &amp; dược điển, không thay thế chẩn đoán hay kê đơn của bác sĩ.
+                    </div>
                 </div>
             `;
 

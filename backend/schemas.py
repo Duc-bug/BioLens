@@ -69,4 +69,5 @@ class NutraceuticalSymptomSearchRequest(BaseModel):
 class NutraceuticalAskRequest(BaseModel):
     question: str
     speciesKey: Optional[str] = None
+    history: Optional[List[Dict[str, Any]]] = None
 

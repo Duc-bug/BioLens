@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/main.css" />
+    <link rel="stylesheet" href="/static/css/main.css?v=202607" />
 </head>
 <body>
     <!-- Thanh điều hướng chính (Header tối giản, sáng sủa) -->
@@ -137,8 +137,8 @@
                                 <button type="button" class="organ-pill active" data-organ="auto">Tự động</button>
                                 <button type="button" class="organ-pill" data-organ="flower">✿ Hoa</button>
                                 <button type="button" class="organ-pill" data-organ="leaf">🌿 Lá</button>
-                                <button type="button" class="organ-pill" data-organ="fruit">🍒 Quả / Hạt</button>
-                                <button type="button" class="organ-pill" data-organ="whole">🌳 Toàn cây / Nấm</button>
+                                <button type="button" class="organ-pill" data-organ="fruit">🍒 Quả/Hạt</button>
+                                <button type="button" class="organ-pill" data-organ="whole">🌳 Toàn cây</button>
                             </div>
                         </div>
 
@@ -185,6 +185,9 @@
                                     <p>Cung cấp tên tiếng Việt, tên khoa học, đặc điểm hoa/lá, công dụng và lưu ý an toàn.</p>
                                 </div>
                             </div>
+                            <div class="empty-scope-note">
+                                <strong>Lưu ý:</strong> Chỉ nhận diện thực vật, nấm sống tự nhiên; không hỗ trợ hoa giả hoặc cây nhân tạo.
+                            </div>
                         </div>
                     </div>
 
@@ -204,14 +207,23 @@
                             </div>
                             <p class="ood-banner-message" id="oodBannerMessage"></p>
 
-                            <!-- Hộp mẹo chụp ảnh (chỉ hiện khi ảnh bị từ chối) -->
+                            <!-- Hộp hướng dẫn & thông tin hoa giả (chỉ hiện khi ảnh bị từ chối) -->
                             <div id="rejectedTipsBox" class="rejected-tips hidden">
-                                <strong>Mẹo chụp ảnh để nhận diện chính xác hơn:</strong>
-                                <ul>
-                                    <li>Đưa camera lại gần hoa, lá hoặc thân cây (cách 15–40 cm) và lấy nét rõ vào chủ thể.</li>
-                                    <li>Đặt thực vật ở giữa khung hình, tránh chụp lẫn con người, vật nuôi hoặc đồ vật xung quanh.</li>
-                                    <li>Chụp ở nơi đủ ánh sáng tự nhiên, giữ chắc tay để ảnh không bị mờ nhòe.</li>
-                                </ul>
+                                <div class="rejected-tips-col">
+                                    <strong>Mẹo chụp ảnh đạt chuẩn:</strong>
+                                    <ul>
+                                        <li>Đưa camera lại gần hoa, lá hoặc thân cây (cách 15–40 cm) và lấy nét rõ vào chủ thể.</li>
+                                        <li>Đặt mẫu thực vật ở giữa khung hình, tránh chụp lẫn con người, bàn tay, vật nuôi hoặc đồ đạc xung quanh.</li>
+                                        <li>Chụp ở nơi đủ ánh sáng tự nhiên, giữ chắc tay để ảnh không bị mờ nhòe hay lóa trắng.</li>
+                                    </ul>
+                                </div>
+                                <div class="rejected-tips-col fake-plant-notice">
+                                    <strong>Lưu ý hoa giả &amp; mẫu nhân tạo:</strong>
+                                    <ul>
+                                        <li>Chỉ hỗ trợ thực vật và nấm sống tự nhiên (3.570 loài).</li>
+                                        <li>Hoa giả (nhựa, lụa, giấy) hoặc ảnh dính tay người, bối cảnh phòng sẽ bị từ chối.</li>
+                                    </ul>
+                                </div>
                             </div>
 
                             <!-- Nút thu gọn Xem thông số kỹ thuật ở dưới cùng của thẻ -->
@@ -481,50 +493,28 @@
         <!-- TAB 4: GỢI Ý ĂN UỐNG & TRÀ THẢO MỘC (NUTRACEUTICAL RECOMMENDER)      -->
         <!-- ===================================================================== -->
         <section id="tab-nutraceutical" class="tab-panel">
-            <!-- Banner giới thiệu -->
-            <div class="nutra-hero-banner card">
+            <!-- Banner giới thiệu gọn -->
+            <div class="nutra-hero-banner nutra-hero-compact card">
                 <div class="nutra-hero-content">
-                    <div class="nutra-hero-badge">🌿 Cây Thuốc &amp; Ẩm Thực Đời Sống</div>
                     <h2 class="nutra-hero-title">Gợi Ý Ăn Uống &amp; Trà Thảo Mộc</h2>
                     <p class="nutra-hero-desc">
-                        Cẩm nang dược thiện dân gian chuẩn xác đối chiếu theo Dược điển Việt Nam V &amp; GS. Đỗ Tất Lợi.
-                        Quy trình sơ chế khử độc/khử đắng, định lượng gram và nhiệt độ đun nấu chi tiết 5–7 bước.
+                        Tra cứu trà thảo mộc, món ăn dưỡng sinh và cảnh báo an toàn dược liệu.
                     </p>
-                </div>
-                <div class="nutra-stats-grid">
-                    <div class="nutra-stat-pill">
-                        <span class="nutra-stat-num">155</span>
-                        <span class="nutra-stat-label">Loài ẩm thực &amp; trà dân gian</span>
-                    </div>
-                    <div class="nutra-stat-pill">
-                        <span class="nutra-stat-num">179</span>
-                        <span class="nutra-stat-label">Cây độc bị chặn 100%</span>
-                    </div>
-                    <div class="nutra-stat-pill">
-                        <span class="nutra-stat-num">3,236</span>
-                        <span class="nutra-stat-label">Dược liệu dùng theo đơn</span>
-                    </div>
                 </div>
             </div>
 
-            <!-- Khung Hỏi cây gì cũng biết (Natural Language Q&A) -->
-            <div class="card" style="margin-top:16px;border:1px solid #c7d2fe;background:linear-gradient(180deg, #f8faff 0%, #ffffff 100%);">
-                <div class="card-header" style="border-bottom:none;padding-bottom:6px;">
-                    <h3 class="card-title" style="display:flex;align-items:center;gap:8px;font-size:16px;">
-                        <span>💬 Hỏi cây gì cũng biết (Tra cứu an toàn &amp; Ẩm thực)</span>
-                        <span style="font-size:11px;background:#e0e7ff;color:#3730a3;padding:2px 8px;border-radius:12px;font-weight:600;">Dữ liệu chuẩn y khoa</span>
-                    </h3>
-                    <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">
-                        Hỏi bất kỳ điều gì: <em>"Cây này ăn được không?", "Có độc không?", "Nấu món gì bổ xương khớp?", "Kỵ món nào?", "Bị ho uống trà gì?"</em>
-                    </p>
+            <!-- Khung Hỏi đáp Thảo mộc & An toàn -->
+            <div class="card qa-main-card">
+                <div class="qa-card-head">
+                    <h3 class="qa-card-title">💬 Hỏi đáp Thảo mộc &amp; An toàn</h3>
                 </div>
-                <div style="padding:0 16px 16px;">
+                <div class="qa-card-body">
                     <div class="explorer-search-group" style="display:flex;gap:8px;">
                         <input
                             type="text"
                             id="nutraQaInput"
                             class="form-input"
-                            placeholder="Ví dụ: Cây chanh pha nước sôi 100°C có tốt không? / Lá lốt nấu với gì? / Cây ngải cứu bà bầu ăn được không?"
+                            placeholder="Nhập câu hỏi: Trà nào uống đỡ đau lưng? / Chanh pha nước sôi 100°C được không? / Ngải cứu bà bầu ăn được không?"
                             style="flex:1;"
                         />
                         <button type="button" id="nutraQaBtn" class="btn btn-primary" style="white-space:nowrap;display:flex;align-items:center;gap:6px;">
@@ -532,19 +522,17 @@
                         </button>
                     </div>
 
-                    <!-- Gợi ý câu hỏi nhanh -->
+                    <!-- Gợi ý câu hỏi nhanh (rút gọn 3 mẫu tiêu biểu) -->
                     <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <span style="font-size:12px;color:var(--text-muted);font-weight:500;">Câu hỏi phổ biến:</span>
+                        <span style="font-size:12px;color:var(--text-muted);font-weight:500;">Gợi ý:</span>
                         <button type="button" class="qa-quick-chip" data-q="Cây chanh pha nước sôi 100°C được không?">🍋 Chanh pha nước sôi?</button>
-                        <button type="button" class="qa-quick-chip" data-q="Cây ngải cứu bà bầu ăn được không?">🤰 Ngải cứu với bà bầu?</button>
                         <button type="button" class="qa-quick-chip" data-q="Cây lá ngón ăn được không?">🚫 Lá ngón ăn được không?</button>
-                        <button type="button" class="qa-quick-chip" data-q="Cây lá lốt ăn với món gì bổ xương khớp?">🥩 Lá lốt nấu món gì?</button>
                         <button type="button" class="qa-quick-chip" data-q="Bị ho khan rát họng nên uống trà gì?">🍵 Trị ho khan rát họng?</button>
                     </div>
 
                     <!-- Hộp kết quả trả lời Q&A -->
-                    <div id="nutraQaResultBox" class="card hidden" style="margin-top:14px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
-                        <div id="nutraQaResultContent" style="font-size:14px;line-height:1.6;color:var(--text-color);"></div>
+                    <div id="nutraQaResultBox" class="qa-answer-box hidden">
+                        <div id="nutraQaResultContent"></div>
                     </div>
                 </div>
             </div>
@@ -571,10 +559,10 @@
                     </select>
                 </div>
 
-                <!-- Chips Gợi ý nhanh: Rút gọn các nhu cầu phổ biến nhất -->
+                <!-- Chips Tra cứu nhanh theo bệnh / triệu chứng -->
                 <div>
                     <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">
-                        Nhu cầu sức khỏe phổ biến:
+                        Tra cứu nhanh theo triệu chứng &amp; nhóm bệnh:
                     </div>
                     <div id="nutraHealthChipsContainer" class="nutra-chips-wrapper"></div>
                 </div>
@@ -587,7 +575,8 @@
             </div>
 
             <!-- Lưới hiển thị danh sách công thức gợi ý -->
-            <div id="nutraResultsContainer" style="margin-top:18px;">
+            <div id="nutraResultsContainer" style="margin-top:16px;">
+                <div id="nutraResultsMeta" class="nutra-results-meta hidden"></div>
                 <div id="nutraResultsGrid" class="nutra-cards-grid"></div>
             </div>
         </section>
@@ -628,13 +617,7 @@
         </div>
     </div>
 
-    <footer class="site-footer">
-        <div class="container footer-inner">
-            <p>BioLens Vietnam — Hệ thống nhận diện 3,570 loài thực vật &amp; dược liệu Việt Nam</p>
-        </div>
-    </footer>
-
-    <script src="/static/js/camera.js"></script>
-    <script src="/static/js/app.js"></script>
+    <script src="/static/js/camera.js?v=202607"></script>
+    <script src="/static/js/app.js?v=202607"></script>
 </body>
 </html>

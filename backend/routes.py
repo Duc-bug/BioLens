@@ -362,22 +362,27 @@ async def get_nutraceutical_profile(species_key: str):
 async def ask_nutraceutical_question(req: NutraceuticalAskRequest):
     """
     Hỏi đáp tự nhiên về loài cây & bài thuốc ẩm thực dưỡng sinh ("Hỏi cây gì cũng biết").
-    Hỗ trợ tra cứu độc tính, cấm kỵ, bài thuốc dân gian 5-7 bước chi tiết.
+    Tích hợp Dynamic RAG (data/knowledge/) + Local AI Ollama + Bộ lọc an toàn độc dược.
     """
+    import asyncio
     nutra = get_nutra_engine()
-    return nutra.answer_plant_question(
+    return await asyncio.to_thread(
+        nutra.answer_plant_question,
         question=req.question,
-        species_key=req.speciesKey
+        species_key=req.speciesKey,
+        history=req.history,
     )
 
 
 @router.get("/nutraceutical/ask")
 async def ask_nutraceutical_question_get(q: str, species_key: Optional[str] = None):
     """GET endpoint cho phép hỏi đáp nhanh từ URL hoặc thanh tìm kiếm."""
+    import asyncio
     nutra = get_nutra_engine()
-    return nutra.answer_plant_question(
+    return await asyncio.to_thread(
+        nutra.answer_plant_question,
         question=q,
-        species_key=species_key
+        species_key=species_key,
     )
 
 

@@ -377,28 +377,29 @@ def build_master_report() -> None:
         after=26,
     )
 
-    info_tbl = doc.add_table(rows=4, cols=2)
+    info_tbl = doc.add_table(rows=5, cols=2)
     info_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     info_tbl.autofit = False
     set_table_borders(info_tbl, val="none")
     meta_rows = [
         ("Giảng viên hướng dẫn:", "ThS. Nguyễn Thái Anh"),
-        ("Sinh viên thực hiện:", "Nguyễn Thiện Đức"),
-        ("Mã số sinh viên:", "2373401010100"),
-        ("Email liên hệ:", "nthienduc5@gmail.com"),
+        ("Nhóm thực hiện:", "Nhóm 14"),
+        ("Nhóm trưởng:", "Nguyễn Thiện Đức — 2373401010100 (K29-CNTT16)"),
+        ("Thành viên:", "Nguyễn Đăng Khoa — 2474802010193 (K30-CNTT13)"),
+        ("Email liên hệ:", "duc.2373401010100@vanlanguni.vn"),
     ]
     for idx_r, (k_txt, v_txt) in enumerate(meta_rows):
         c0, c1 = info_tbl.rows[idx_r].cells
-        c0.width = Cm(5.6)
-        c1.width = Cm(7.4)
+        c0.width = Cm(5.2)
+        c1.width = Cm(10.0)
         p0 = c0.paragraphs[0]
         p0.paragraph_format.space_after = Pt(4)
-        style_run(p0.add_run(k_txt), 13, bold=True)
+        style_run(p0.add_run(k_txt), 12.5, bold=True)
         p1 = c1.paragraphs[0]
         p1.paragraph_format.space_after = Pt(4)
-        style_run(p1.add_run(v_txt), 13, bold=(idx_r in (0, 1)))
+        style_run(p1.add_run(v_txt), 12.5, bold=(idx_r in (0, 2, 3)))
 
-    center_line("TP. Hồ Chí Minh, Năm 2026", 13, italic=True, before=42, after=0)
+    center_line("TP. Hồ Chí Minh, Năm 2026", 13, italic=True, before=36, after=0)
 
     # ==========================================================================
     # LỜI CẢM ƠN & TÓM TẮT ĐỒ ÁN
@@ -406,11 +407,11 @@ def build_master_report() -> None:
     add_h1(doc, "LỜI CẢM ƠN", page_break=True, centered=True)
     add_body(
         doc,
-        "Em xin gửi lời cảm ơn chân thành đến ThS. Nguyễn Thái Anh, giảng viên học phần Học máy và Ứng dụng tại Khoa Công nghệ Thông tin, Trường Đại học Văn Lang. Những góp ý trực tiếp của Thầy về cách lựa chọn mô hình phù hợp với bản chất dữ liệu, kiểm soát tính trung thực của số liệu thực nghiệm và trình bày sơ đồ kỹ thuật rõ ràng đã giúp em hoàn thiện đồ án này một cách bài bản.",
+        "Nhóm em xin gửi lời cảm ơn chân thành đến ThS. Nguyễn Thái Anh, giảng viên học phần Học máy và Ứng dụng tại Khoa Công nghệ Thông tin, Trường Đại học Văn Lang. Những góp ý trực tiếp của Thầy về cách lựa chọn mô hình phù hợp với bản chất dữ liệu, kiểm soát tính trung thực của số liệu thực nghiệm và trình bày sơ đồ kỹ thuật rõ ràng đã giúp nhóm hoàn thiện đồ án này một cách bài bản.",
     )
     add_body(
         doc,
-        "Em cũng xin trân trọng cảm ơn nhóm tác giả của bộ dữ liệu mở VietMediSpecies2026 trên cổng lưu trữ Science Data Bank (SciDB) và nhóm nghiên cứu Imageomics đã công bố mô hình nền sinh học BioCLIP 2 phục vụ cộng đồng học thuật. Do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi thiếu sót; em rất mong nhận được ý kiến nhận xét của Quý Thầy Cô để tiếp tục cải thiện hệ thống.",
+        "Nhóm cũng xin trân trọng cảm ơn nhóm tác giả của bộ dữ liệu mở VietMediSpecies2026 trên cổng lưu trữ Science Data Bank (SciDB) và nhóm nghiên cứu Imageomics đã công bố mô hình nền sinh học BioCLIP 2 phục vụ cộng đồng học thuật. Do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi thiếu sót; nhóm rất mong nhận được ý kiến nhận xét của Quý Thầy Cô để tiếp tục cải thiện hệ thống.",
     )
 
     add_h1(doc, "TÓM TẮT ĐỒ ÁN", page_break=False, centered=True)
@@ -986,7 +987,7 @@ def build_master_report() -> None:
     )
     add_body(
         doc,
-        f"Kết quả tăng đều từ {fmt_vn(hier['speciesLevel']['top1Accuracy'])}% ở cấp Loài lên {fmt_vn(hier['genusLevel']['top1Accuracy'])}% ở cấp Chi, {fmt_vn(hier['familyLevel']['top1Accuracy'])}% ở cấp Họ (Top-5 đạt {fmt_vn(hier['familyLevel']['top5Accuracy'])}%) và {fmt_vn(hier['kingdomLevel']['top1Accuracy'])}% ở cấp Giới. Điều này cho thấy gần một nửa số trường hợp nhầm ở cấp Loài thực chất vẫn được xếp đúng vào các loài họ hàng trong cùng Họ sinh học. Quan sát ma trận nhầm lẫn 12 loài tiêu biểu ở Hình 7(b) (tổng cộng 156 ảnh kiểm thử, mỗi loài 13 ảnh), mô hình dự đoán đúng 154/156 mẫu; hai mẫu nhầm duy nhất xảy ra giữa Nấm sao đất sang Nấm xốp tía (1 ảnh) và từ Ráng bông giun sang Tổ điểu (1 ảnh), đều thuộc nhóm nấm lớn hoặc dương xỉ có sinh cảnh rừng ẩm tương tự nhau.",
+        f"Kết quả tăng đều từ {fmt_vn(hier['speciesLevel']['top1Accuracy'])}% ở cấp Loài lên {fmt_vn(hier['genusLevel']['top1Accuracy'])}% ở cấp Chi, {fmt_vn(hier['familyLevel']['top1Accuracy'])}% ở cấp Họ (Top-5 đạt {fmt_vn(hier['familyLevel']['top5Accuracy'])}%) và {fmt_vn(hier['kingdomLevel']['top1Accuracy'])}% ở cấp Giới. Điều này cho thấy gần một nửa số trường hợp nhầm ở cấp Loài thực chất vẫn được xếp đúng vào các loài họ hàng trong cùng Họ sinh học. Quan sát ma trận nhầm lẫn 12 loài phổ biến có tên tiếng Việt ở Hình 7(b) (tổng cộng 265 ảnh Test), mô hình dự đoán đúng 249/265 mẫu (93,96%); trong 16 ca sai, có 15 ca là Nấm Bụng Dê bị nhầm sang Nấm lưới do cấu trúc mũ nấm dạng lỗ tổ ong tương đồng và 1 ca nấm tràm nhầm sang Nấm Bụng Dê.",
     )
 
     add_h2(doc, "4.6. Kiểm định bộ lọc ảnh ngoài miền (OOD) và tốc độ suy luận")
@@ -1019,13 +1020,32 @@ def build_master_report() -> None:
     )
     add_body(
         doc,
-        f"Cần giải thích rõ hai điểm kỹ thuật trung thực từ Bảng 7 và Hình 8(a): thứ nhất, mặc dù hai phân phối tách biệt hoàn toàn quanh ngưỡng hiệu chuẩn {fmt_vn(ood['calibratedCosineThreshold'], 4)}, chỉ số ROC-AUC trong tệp báo cáo JSON ghi nhận mức {fmt_vn(ood['rocAuc'], 4)} (thay vì 1,0000) là do lưới 80 mốc ngưỡng quét từ 0,00 đến 0,95; có 1,24% vector ngẫu nhiên có giá trị Cosine cực đại nhỏ hơn 0,00 nên điểm đầu tiên tại ngưỡng 0,00 có FPR = 0,9876. Thứ hai, khi kiểm thử trực tiếp bằng ảnh đời thường trên ứng dụng Web (ảnh chân dung người, ảnh chụp màn hình giao diện, ảnh vật thể hình học và ảnh tối mờ), ngưỡng {fmt_vn(ood['calibratedCosineThreshold'], 4)} vẫn quá thấp so với miền ảnh tự nhiên của BioCLIP 2; do đó ở môi trường vận hành Web, hệ thống áp dụng đồng thời ngưỡng năng lượng PCA 64 chiều (subspaceEnergy ≥ 0,62), ngưỡng Cosine chặn dưới 3,5 độ lệch chuẩn (0,7553) và ngưỡng MaxLogit ≥ 6,5. Kiểm thử thực tế với bộ ngưỡng này từ chối 5/5 mẫu ngoài miền (gồm ảnh người với subspaceEnergy = 0,525–0,542 và MaxLogit = 5,17–5,35) trong khi vẫn chấp nhận 40/40 ảnh thực vật và nấm ngẫu nhiên từ bộ dữ liệu (subspaceEnergy = 0,719–0,901; MaxLogit ≥ 7,39).",
+        f"Cần giải thích rõ hai điểm kỹ thuật trung thực từ Bảng 7 và Hình 8(a): thứ nhất, mặc dù hai phân phối tách biệt hoàn toàn quanh ngưỡng hiệu chuẩn {fmt_vn(ood['calibratedCosineThreshold'], 4)}, chỉ số ROC-AUC trong tệp báo cáo JSON ghi nhận mức {fmt_vn(ood['rocAuc'], 4)} (thay vì 1,0000) là do lưới 80 mốc ngưỡng quét từ 0,00 đến 0,95; có 1,24% vector ngẫu nhiên có giá trị Cosine cực đại nhỏ hơn 0,00 nên điểm đầu tiên tại ngưỡng 0,00 có FPR = 0,9876. Thứ hai, khi kiểm thử trực tiếp bằng ảnh đời thường trên trọng số 100-epoch, Cosine cực đại của ảnh ngoài miền vẫn đạt 0,7114–0,8377 nên ngưỡng tổng hợp {fmt_vn(ood['calibratedCosineThreshold'], 4)} chưa đủ chặn; do đó ở môi trường vận hành Web, hệ thống áp dụng đồng thời ngưỡng năng lượng PCA 64 chiều (subspaceEnergy ≥ 0,62), ngưỡng Cosine chặn dưới 3,5 độ lệch chuẩn (0,7553) và ngưỡng MaxLogit ≥ 6,5 [18]. Kiểm thử thực tế đồng nhất trên mô hình 100-epoch (Bảng 8) từ chối đúng 53/53 (100%) ảnh ngoài miền thực tế ngay ở Tầng 1 (trong đó ảnh chó Pug vượt cả ba ngưỡng hình học với PCA 0,7002, Cosine 0,7708, MaxLogit 6,56 nhưng vẫn bị chặn bởi nhánh Zero-Shot miền sinh học), Tầng 0 chặn riêng ảnh thực địa bị mờ trong tập Test (Laplacian = 16,27 < 18,0), đồng thời chấp nhận 95/100 (95,0%) ảnh cây/nấm chọn ngẫu nhiên từ tập Test độc lập (seed 42; 5 ca từ chối nhầm gồm 2 ca bị Tầng 1 gán nhầm động vật và 3 ca có MaxLogit ở 6,20–6,45 sát ngưỡng 6,5). Ngoài độ trễ riêng đầu phân loại 0,006 ms/ảnh trên đặc trưng trích sẵn, phép đo thực tế toàn luồng suy luận một ảnh trên GPU NVIDIA GeForce RTX 3070 Laptop (gồm tiền xử lý, BioCLIP 2 ViT-L/14 2-View TTA, phân loại 3.570 loài và lọc OOD hai tầng, bỏ qua truy vấn Wikipedia mạng, trên 95 ảnh Test sau 5 ảnh khởi động) đạt trung vị 104,7 ms/ảnh (trung bình 105,2 ± 9,0 ms/ảnh).",
+    )
+
+    add_styled_table(
+        doc,
+        "Kiểm thử thực tế lọc chất lượng (T0) và lọc OOD (T1–T2) trên trọng số 100-epoch và 100 ảnh Test độc lập",
+        ["Nhóm / Mẫu kiểm thử thực tế", "PCA 64D", "Cosine", "MaxLogit", "Kết quả xử lý"],
+        [
+            ["Ảnh giao diện Web", "0,4923", "0,7505", "4,39", "Từ chối (Tầng 1: PCA)"],
+            ["Ảnh văn bản màn hình", "0,4561", "0,7989", "5,77", "Từ chối (Tầng 1: PCA)"],
+            ["Ảnh bảng tính", "0,5122", "0,7932", "4,40", "Từ chối (Tầng 1: PCA)"],
+            ["Ảnh động vật (chó Pug)", "0,7002", "0,7708", "6,56", "Từ chối (Tầng 1: Zero-Shot)"],
+            ["Tổng 53 ảnh ngoài miền thực tế", "0,41–0,70", "0,71–0,84", "3,88–6,56", "Chặn 53/53 (100%)"],
+            ["Ảnh thực địa mờ (Test, Lap 16,27)", "--", "--", "--", "Từ chối (Tầng 0: độ nét)"],
+            ["100 ảnh Test độc lập (Min)", "0,6872", "0,7790", "6,20", "Chấp nhận 95/100"],
+            ["100 ảnh Test độc lập (Trung vị)", "0,8292", "0,9077", "12,43", "Tỉ lệ chấp nhận 95,0%"],
+        ],
+        col_widths_cm=[5.2, 2.2, 2.2, 2.2, 4.2],
+        bold_last_row=True,
+        left_cols={0, 4},
     )
 
     add_h2(doc, "4.7. Đối chiếu bối cảnh với các nghiên cứu liên quan")
     add_body(
         doc,
-        "Để đặt kết quả của BioLens Vietnam trong bức tranh nghiên cứu hiện hành về nhận diện thực vật và cây thuốc bằng học sâu, Bảng 8 tổng hợp năm công trình tiêu biểu tại Việt Nam, khu vực châu Á và quy mô quốc tế. Do mỗi nghiên cứu sử dụng bộ dữ liệu, số lượng loài và điều kiện chụp khác nhau, việc đối chiếu ở đây nhằm so sánh về quy mô bài toán, kiến trúc mô hình và mức độ hoàn thiện khi triển khai thực tế chứ không so sánh hơn kém trực tiếp về phần trăm độ chính xác.",
+        "Để đặt kết quả của BioLens Vietnam trong bức tranh nghiên cứu hiện hành về nhận diện thực vật và cây thuốc bằng học sâu, Bảng 9 tổng hợp năm công trình tiêu biểu tại Việt Nam, khu vực châu Á và quy mô quốc tế. Do mỗi nghiên cứu sử dụng bộ dữ liệu, số lượng loài và điều kiện chụp khác nhau, việc đối chiếu ở đây nhằm so sánh về quy mô bài toán, kiến trúc mô hình và mức độ hoàn thiện khi triển khai thực tế chứ không so sánh hơn kém trực tiếp về phần trăm độ chính xác.",
     )
 
     add_styled_table(
@@ -1083,7 +1103,7 @@ def build_master_report() -> None:
 
     add_body(
         doc,
-        f"Qua Bảng 8, có thể nhận thấy hai điểm đóng góp rõ ràng của đồ án. Thứ nhất, các nghiên cứu chuyên biệt về cây thuốc tại Việt Nam và châu Á như VNPlant-200 [13], [14], IndoHerb [15] và TCMP-300 [16] hiện tập trung ở quy mô từ 100 đến 300 loài; trong khi đó BioLens Vietnam xử lý không gian phân loại lên tới 3.570 loài (gấp 17,8 lần VNPlant-200 và gấp 3,3 lần Pl@ntNet-300K [17] về số loài) nhưng vẫn giữ mức Top-1 {fmt_vn(clf['top1Accuracy'])}% trên toàn bộ danh mục và {fmt_vn(ms['top100']['bioclip2_classifier']['top1Accuracy'])}% trên lát cắt 100 loài. Thứ hai, thay vì dừng ở bài toán phân loại tập đóng trong phòng thí nghiệm, đồ án bổ sung đầy đủ cơ chế lọc ảnh ngoài miền ở thời điểm chạy Web và phân nhóm an toàn dược thiện bao phủ toàn bộ 3.570 loài.",
+        f"Qua Bảng 9, có thể nhận thấy hai điểm đóng góp rõ ràng của đồ án. Thứ nhất, các nghiên cứu chuyên biệt về cây thuốc tại Việt Nam và châu Á như VNPlant-200 [13], [14], IndoHerb [15] và TCMP-300 [16] hiện tập trung ở quy mô từ 100 đến 300 loài; trong khi đó BioLens Vietnam xử lý không gian phân loại lên tới 3.570 loài (gấp 17,8 lần VNPlant-200 và gấp 3,3 lần Pl@ntNet-300K [17] về số loài) nhưng vẫn giữ mức Top-1 {fmt_vn(clf['top1Accuracy'])}% trên toàn bộ danh mục và {fmt_vn(ms['top100']['bioclip2_classifier']['top1Accuracy'])}% trên lát cắt 100 loài. Thứ hai, thay vì dừng ở bài toán phân loại tập đóng trong phòng thí nghiệm, đồ án bổ sung đầy đủ cơ chế lọc ảnh ngoài miền ở thời điểm chạy Web và phân nhóm an toàn dược thiện bao phủ toàn bộ 3.570 loài.",
     )
 
     # ==========================================================================
@@ -1114,13 +1134,13 @@ def build_master_report() -> None:
 
     add_body(
         doc,
-        "Như thống kê ở Bảng 9, máy chủ cung cấp tổng cộng 14 REST API endpoints dưới tiền tố /api (trong backend/routes.py) và 2 route phục vụ trang giao diện chính (trong backend/app.py). Một chi tiết cài đặt cần ghi nhận rõ là trên giao diện nhận diện có thanh chọn bộ phận quan sát (Tự động, Hoa, Lá, Quả/Hạt, Toàn cây/Nấm) gửi tham số organ_hint lên máy chủ; ở phiên bản hiện tại, tham số này được lưu vào phản hồi JSON để ghi nhận ngữ cảnh người dùng chứ chưa làm thay đổi phép biến đổi ảnh hay bộ trọng số phân loại.",
+        "Như thống kê ở Bảng 10, máy chủ cung cấp tổng cộng 14 REST API endpoints dưới tiền tố /api (trong backend/routes.py) và 2 route phục vụ trang giao diện chính (trong backend/app.py). Một chi tiết cài đặt cần ghi nhận rõ là trên giao diện nhận diện có thanh chọn bộ phận quan sát (Tự động, Hoa, Lá, Quả/Hạt, Toàn cây/Nấm) gửi tham số organ_hint lên máy chủ; ở phiên bản hiện tại, tham số này được lưu vào phản hồi JSON để ghi nhận ngữ cảnh người dùng chứ chưa làm thay đổi phép biến đổi ảnh hay bộ trọng số phân loại.",
     )
 
     add_h2(doc, "5.2. Cơ sở dữ liệu phân định an toàn và mô-đun gợi ý dược thiện")
     add_body(
         doc,
-        "Sau khi định danh được mã loài GBIF (speciesKey), mô-đun NutraceuticalEngine (backend/nutraceutical_engine.py) đối chiếu trực tiếp với tệp cơ sở dữ liệu quy tắc storage/catalog/nutraceutical_registry.json bao phủ đủ 3.570 loài để quyết định hiển thị cảnh báo độc tính hoặc gợi ý cách chế biến tham khảo. Bảng 10 trình bày số liệu kiểm đếm chính xác của 5 nhóm phân loại an toàn trong hệ thống.",
+        "Sau khi định danh được mã loài GBIF (speciesKey), mô-đun NutraceuticalEngine (backend/nutraceutical_engine.py) đối chiếu trực tiếp với tệp cơ sở dữ liệu quy tắc storage/catalog/nutraceutical_registry.json bao phủ đủ 3.570 loài để quyết định hiển thị cảnh báo độc tính hoặc gợi ý cách chế biến tham khảo. Bảng 11 trình bày số liệu kiểm đếm chính xác của 5 nhóm phân loại an toàn trong hệ thống.",
     )
 
     add_styled_table(
@@ -1191,37 +1211,42 @@ def build_master_report() -> None:
     )
     add_bullet(
         doc,
-        f"Loại bỏ sự phụ thuộc vào các bộ phân loại tổ hợp cồng kềnh khi vận hành thực tế: toàn bộ tệp trọng số triển khai trên máy chủ Web chỉ chiếm 25,40 MB với độ trễ đầu phân loại trung bình {fmt_vn(clf['latencyMsPerImage'], 3)} ms/ảnh.",
+        f"Loại bỏ sự phụ thuộc vào các bộ phân loại tổ hợp cồng kềnh khi vận hành thực tế: toàn bộ tệp trọng số triển khai trên máy chủ Web chỉ chiếm 25,40 MB với độ trễ đầu phân loại trung bình {fmt_vn(clf['latencyMsPerImage'], 3)} ms/ảnh và độ trễ suy luận đầu–cuối thực tế đạt trung vị 104,7 ms/ảnh (105,2 ± 9,0 ms/ảnh) trên GPU NVIDIA GeForce RTX 3070 Laptop.",
     )
     add_bullet(
         doc,
-        f"Tích hợp đồng bộ quy trình tiền kiểm chất lượng ảnh, lọc ngữ nghĩa ngoài miền Zero-Shot trên chính Text Encoder của BioCLIP 2 và cơ sở dữ liệu kiểm soát an toàn dược thiện phân nhóm rõ ràng cho toàn bộ 3.570 loài trên giao diện Web.",
+        "Tích hợp đồng bộ quy trình tiền kiểm chất lượng ảnh, lọc OOD hai tầng (chặn 53/53 ảnh ngoài miền thực tế, chấp nhận 95/100 = 95,0% ảnh Test độc lập) và cơ sở dữ liệu kiểm soát an toàn dược thiện phân nhóm rõ ràng cho toàn bộ 3.570 loài trên giao diện Web.",
     )
 
     add_h2(doc, "6.2. Các hạn chế thực tế của đề tài")
     add_body(
         doc,
-        "Qua quá trình kiểm định định lượng và rà soát mã nguồn, hệ thống hiện vẫn còn bốn hạn chế cần nhìn nhận khách quan:",
+        "Qua quá trình kiểm định định lượng và rà soát mã nguồn, hệ thống hiện vẫn còn năm hạn chế cần nhìn nhận khách quan:",
     )
     add_bullet(
         doc,
-        f"Độ chính xác trên nhóm 921 loài ít ảnh (dưới 30 ảnh/loài) mới đạt {fmt_vn(sg['fewShot']['classifierTop1'])}% Top-1 (thấp hơn 17,92 điểm phần trăm so với mức {fmt_vn(sg['manyShot']['classifierTop1'])}% của nhóm nhiều ảnh), do số lượng mẫu quá ít chưa bao quát hết biến thiên mùa vụ và giai đoạn sinh trưởng của cây.",
+        f"Độ chính xác trên nhóm 921 loài ít ảnh (dưới 30 ảnh/loài) mới đạt {fmt_vn(sg['fewShot']['classifierTop1'])}% Top-1 (thấp hơn {fmt_vn(sg['manyShot']['classifierTop1'] - sg['fewShot']['classifierTop1'])} điểm phần trăm so với mức {fmt_vn(sg['manyShot']['classifierTop1'])}% của nhóm nhiều ảnh), do số lượng mẫu quá ít chưa bao quát hết biến thiên mùa vụ và giai đoạn sinh trưởng của cây.",
         bold_prefix="1. Độ chênh lệch hiệu năng ở nhóm loài hiếm: ",
     )
     add_bullet(
         doc,
-        "Chỉ số đánh giá định lượng ở Tầng 2 của bộ lọc OOD hiện được đo trên 2.500 mẫu vector tổng hợp; đề tài chưa xây dựng được một bộ ảnh kiểm thử thực địa riêng gồm các loài cây cảnh hoặc cỏ dại nằm ngoài danh mục 3.570 loài (bài toán Near-OOD thực tế).",
-        bold_prefix="2. Phạm vi kiểm thử định lượng của bộ lọc OOD Tầng 2: ",
+        "Đề tài chưa thực hiện đầy đủ thực nghiệm khuyết thành phần (ablation study) để định lượng đóng góp riêng rẽ của nhánh dư (α hội tụ ở −0,0436 có biên độ nhỏ), trọng số khởi tạo văn bản/tâm cụm, Mixup và Logit Adjustment do giới hạn tài nguyên tái huấn luyện nhiều cấu hình 100 epochs.",
+        bold_prefix="2. Chưa thực hiện thí nghiệm khuyết thành phần (Ablation Study): ",
+    )
+    add_bullet(
+        doc,
+        "Kiểm định OOD ảnh thực tế mới tiến hành trên 53 ảnh ngoài miền tự thu thập và 100 ảnh Test độc lập (còn 5% tỉ lệ từ chối nhầm); đề tài chưa đối chứng trên các tập OOD công khai quy mô lớn hoặc bộ ảnh thực địa gồm các loài cây cảnh ngoài danh mục 3.570 loài (Near-OOD) và mẫu dược liệu phơi khô.",
+        bold_prefix="3. Phạm vi kiểm thử OOD thực tế và Near-OOD: ",
     )
     add_bullet(
         doc,
         "Tùy chọn gợi ý bộ phận thực vật (organ_hint) trên giao diện người dùng hiện mới đóng vai trò ghi nhận thông tin đầu vào, chưa được tích hợp thành nhánh trọng số chuyên biệt cho riêng ảnh hoa, ảnh lá hay ảnh quả/thân.",
-        bold_prefix="3. Chưa khai thác chuyên sâu nhãn bộ phận cây: ",
+        bold_prefix="4. Chưa khai thác chuyên sâu nhãn bộ phận cây: ",
     )
     add_bullet(
         doc,
-        f"Trong {safe_food_total} loài thuộc ba nhóm an toàn ẩm thực và trà thảo mộc, hiện mới có {species_with_recipes} loài được biên soạn đầy đủ công thức chế biến từng bước ({total_recipes} công thức); {safe_food_total - species_with_recipes} loài còn lại mới dừng ở mức phân loại nhóm an toàn và mô tả chung.",
-        bold_prefix="4. Độ phủ công thức chi tiết trong mô-đun dược thiện: ",
+        f"Trong {safe_food_total} loài thuộc ba nhóm an toàn ẩm thực và trà thảo mộc, hiện mới có {species_with_recipes} loài được biên soạn đầy đủ công thức chế biến từng bước ({total_recipes} công thức); {safe_food_total - species_with_recipes} loài còn lại mới dừng ở mức phân loại nhóm an toàn bằng quy tắc/từ khóa, chưa qua thẩm định chuyên gia dược liệu.",
+        bold_prefix="5. Độ phủ công thức chi tiết và thẩm định chuyên môn dược liệu: ",
     )
 
     add_h2(doc, "6.3. Hướng phát triển tiếp theo")
@@ -1235,8 +1260,8 @@ def build_master_report() -> None:
     # ==========================================================================
     add_h1(doc, "TÀI LIỆU THAM KHẢO", page_break=True)
     refs = [
-        "[1] Science Data Bank (SciDB), \"VietMediSpecies2026: Vietnamese Medicinal Species Image Dataset,\" Dataset ID d2e66ca3d73540739a39789d9b1cf989, 2026. Truy cập tại: https://www.scidb.cn/en/detail?dataSetId=d2e66ca3d73540739a39789d9b1cf989",
-        "[2] GBIF Secretariat, \"GBIF Backbone Taxonomy,\" Checklist Dataset, Global Biodiversity Information Facility, 2024. Truy cập tại: https://www.gbif.org/",
+        "[1] T. P. Tran, F. Ud Din, L. Brankovic, C. Sanin, and S. M. Hester, \"Viet Medi Species 2026: A Web-Accessible Multilingual Dataset for Vietnamese Medicinal Biodiversity,\" Science Data Bank (SciDB), Dataset ID d2e66ca3d73540739a39789d9b1cf989, 2026. Truy cập tại: https://www.scidb.cn/en/detail?dataSetId=d2e66ca3d73540739a39789d9b1cf989 [Truy cập: 2026].",
+        "[2] GBIF Secretariat, \"GBIF Backbone Taxonomy,\" Checklist Dataset, Global Biodiversity Information Facility, 2024. Truy cập tại: https://www.gbif.org/ [Truy cập: 2026].",
         "[3] S. Stevens, J. Wu, M. J. Thompson, E. G. Campolongo, C. H. Song, D. E. Carlyn et al., \"BioCLIP: A Vision Foundation Model for the Tree of Life,\" in Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2024, pp. 19412-19424.",
         "[4] J. Gu, S. Stevens, E. G. Campolongo, M. J. Thompson, N. Zhang, J. Wu et al., \"BioCLIP 2: Emergent Properties from Scaling Hierarchical Contrastive Learning,\" arXiv preprint arXiv:2505.23883, 2025.",
         "[5] A. K. Menon, S. Jayasumana, A. S. Rawat, H. Jain, A. Veit, and S. Kumar, \"Long-Tail Learning via Logit Adjustment,\" in Proc. International Conference on Learning Representations (ICLR), 2021.",
@@ -1252,6 +1277,7 @@ def build_master_report() -> None:
         "[15] M. S. I. Musyaffa, N. Yudistira, M. A. Rahman et al., \"IndoHerb: Indonesia medicinal plants recognition using transfer learning and deep learning,\" Heliyon, Elsevier, 2024. DOI: 10.1016/j.heliyon.2024.e40606.",
         "[16] Y. Zhang, W. Sun, C. Yang et al., \"TCMP-300: A Comprehensive Traditional Chinese Medicinal Plant Dataset for Plant Recognition,\" Scientific Data, Nature Portfolio, 2025. DOI: 10.1038/s41597-025-05522-7.",
         "[17] C. Garcin, A. Joly, P. Bonnet, A. Affouard, J.-C. Lombardo et al., \"Pl@ntNet-300K: a plant image dataset with high label ambiguity and a long-tailed distribution,\" in Proc. NeurIPS Datasets and Benchmarks Track, 2021. DOI: 10.5281/zenodo.5645731.",
+        "[18] D. Hendrycks, S. Basart, M. Mazeika, A. Zou, J. Kwon, M. Mostajabi, J. Steinhardt, and D. Song, \"Scaling Out-of-Distribution Detection for Real-World Settings,\" in Proc. International Conference on Machine Learning (ICML), PMLR vol. 162, 2022, pp. 8759-8773.",
     ]
     for r_txt in refs:
         p = doc.add_paragraph()

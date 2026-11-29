@@ -1,0 +1,36 @@
+[
+  {
+    "id": "biolens_system_overview",
+    "title": "Hệ thống BioLens Vietnam - Bách khoa Thực vật & Dược liệu Bản địa",
+    "scientific_name": "BioLens Vietnam Advanced System",
+    "category": "Thông tin Hệ thống & Dự án BioLens",
+    "summary": "BioLens Vietnam là nền tảng số hóa thực vật học và dược liệu dân tộc hàng đầu, kết hợp Trí tuệ nhân tạo (AI Computer Vision & Local LLM RAG) với kho tàng Y học Cổ truyền và Dược điển Việt Nam. Hệ thống quản lý hơn 3.570 loài thực vật, 338 Họ, 1.698 Chi và hơn 130.000 mẫu ảnh thực địa.",
+    "sections": [
+      {
+        "heading": "1. Giới thiệu chung & Sứ mệnh",
+        "content": "BioLens (VietMediSpecies) ra đời với sứ mệnh bảo tồn, chuẩn hóa và phổ biến tri thức thực vật học cũng như y học cổ truyền Việt Nam. Hệ thống kết hợp giữa nền tảng công nghệ thông tin tiên tiến (Python, FastAPI, PyTorch, Ollama Local LLM) và các tài liệu bách khoa uy tín như 'Cây thuốc và động vật làm thuốc Việt Nam' (GS. Đỗ Tất Lợi), Dược điển Việt Nam V và y lý cổ truyền của Tuệ Tĩnh, Hải Thượng Lãn Ông."
+      },
+      {
+        "heading": "2. Đội ngũ phát triển & Người sáng lập",
+        "content": "Dự án BioLens được nghiên cứu và phát triển bởi Đội ngũ kỹ sư & sinh viên Công nghệ Thông tin (Nhóm nghiên cứu FITLAB / Dự án Lập trình Python Nâng cao, Trường Đại học Văn Lang - VLU) dưới sự định hướng chuyên môn về Khoa học Dữ liệu, Trí tuệ Nhân tạo và Sinh thái Dược học Việt Nam. Mục tiêu của nhóm là xây dựng một công cụ Make-in-Vietnam hoàn toàn miễn phí, độc lập, bảo mật dữ liệu cục bộ và hỗ trợ đắc lực cho cộng đồng nghiên cứu, sinh viên y dược và người dân."
+      },
+      {
+        "heading": "3. Các phân hệ tính năng cốt lõi",
+        "content": "- Trang chủ: Xem thống kê toàn cảnh đa dạng sinh học (338 Họ, 1.698 Chi, 3.570 loài), bản đồ sinh thái và các cây thuốc tiêu biểu.\n- Bách khoa toàn thư: Tra cứu hình thái, phân loại học, danh pháp Latinh, vùng phân bố tự nhiên và đặc tính sinh học của từng loài.\n- Ẩm thực & Dưỡng sinh (Ăn uống & Trà): Cổng tham vấn y học dân gian, hướng dẫn cách dùng món ăn bài thuốc, phân tích nhiệt tính/hàn tính, tương kỵ thực phẩm và tra cứu công thức chế biến thảo dược.\n- Nhận diện ảnh AI: Ứng dụng mô hình Deep Learning thị giác máy tính chạy trên GPU CUDA để định danh chính xác loài thực vật chỉ từ một tấm ảnh chụp lá, hoa hoặc quả.\n- Nhật ký & Tủ thuốc: Cho phép người dùng lưu lại các bài thuốc tâm đắc, ghi chú theo dõi quá trình sử dụng thảo dược và quản lý tủ thuốc cá nhân.\n- Quản trị hệ thống: Dành cho ban quản trị và các nhà khoa học kiểm duyệt dữ liệu, cập nhật loài mới và giám sát an toàn hệ thống."
+      },
+      {
+        "heading": "4. Công nghệ & Kiến trúc Hệ thống",
+        "content": "BioLens được xây dựng trên kiến trúc hướng dịch vụ hiệu năng cao:\n- Backend: Python 3.11+, FastAPI, Uvicorn Server, SQLite Production Database.\n- AI Engine: PyTorch với CUDA tăng tốc phần cứng, Local LLM Qwen-4B chạy offline thông qua Ollama tại ổ cứng máy chủ.\n- RAG Engine: Dynamic Inverted Indexing với hơn 4.280 bài viết bách khoa và hơn 18.500 từ khóa chỉ mục trong RAM, phản hồi dưới 10ms mà không phụ thuộc vào Internet."
+      }
+    ],
+    "source_url": "https://biolens.local/about",
+    "source_type": "official_documentation",
+    "keywords": [
+      "biolens", "bio lens", "thông tin trang web", "trang web", "website",
+      "người tạo", "tác giả", "ai tạo", "ai làm", "đội ngũ", "người phát triển",
+      "chức năng", "tính năng", "văn lang", "vlu", "fitlab", "lập trình python nâng cao",
+      "vietmedispecies", "hướng dẫn sử dụng", "giới thiệu"
+    ],
+    "is_toxic": false
+  }
+]

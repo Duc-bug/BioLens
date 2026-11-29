@@ -1,0 +1,61 @@
+[
+  {
+    "title": "Củ Bình Vôi (Ngải Tượng) - Stephania glabra",
+    "keywords": ["bình vôi", "củ bình vôi", "ngải tượng", "rotundin", "stephania glabra"],
+    "category": "Dược liệu an thần gây ngủ",
+    "summary": "Củ bình vôi là phần gốc phình to của cây bình vôi mọc trên các vách núi đá vôi. Chứa hàm lượng cao alkaloid Rotundin (L-tetrahydropalmatine) quý giá.",
+    "medicinal_benefits": "Quy kinh Tâm, Tỳ, Can. An thần, trấn kinh, gây ngủ tự nhiên, hạ huyết áp nhẹ, chống co thắt cơ trơn.",
+    "applications": [
+      "Phương thuốc sắc Bình vôi & Toan táo nhân: Trị mất ngủ nặng, trằn trọc lo âu, hồi hộp tim đập nhanh.",
+      "Chiết xuất hoạt chất Rotundin làm thuốc an thần thảo dược không gây nghiện trong y học hiện đại."
+    ],
+    "safety_cautions": "Chỉ dùng đúng liều từ 3–6g củ khô/ngày. Tuyệt đối không dùng quá liều. Phụ nữ mang thai và trẻ em không tự ý sử dụng."
+  },
+  {
+    "title": "Cây Lạc Tiên (Nhãn Lồng, Chùm Bao) - Passiflora foetida",
+    "keywords": ["lạc tiên", "nhãn lồng", "chùm bao", "passiflora foetida"],
+    "category": "Thảo dược an thần thanh nhiệt",
+    "summary": "Lạc tiên là loài dây leo có quả bọc trong màng lưới như chiếc lồng đèn. Chứa passiflorin, harman, flavonoid giúp êm dịu thần kinh.",
+    "medicinal_benefits": "Quy kinh Tâm, Can. Dưỡng tâm an thần, thanh nhiệt giải độc, tiêu viêm, lợi tiểu.",
+    "applications": [
+      "Canh đọt lạc tiên nấu thịt nạc: Món canh ăn bữa tối giúp dễ ngủ, ngủ sâu giấc tự nhiên.",
+      "Nước sắc lạc tiên, lá vông nem và tâm sen: Điều trị mất ngủ kinh niên, bứt rứt mộng mị về đêm."
+    ],
+    "safety_cautions": "Người huyết áp quá thấp nên dùng liều vừa phải. Phụ nữ mang thai 3 tháng đầu không dùng liều đậm đặc."
+  },
+  {
+    "title": "Sen (Hạt Sen, Tâm Sen, Liên Nhục, Liên Tâm) - Nelumbo nucifera",
+    "keywords": ["sen", "hạt sen", "tâm sen", "liên nhục", "liên tâm", "nelumbo nucifera"],
+    "category": "Dược thực an thần bổ tỳ",
+    "summary": "Cây sen là quốc hoa và là cây thuốc toàn năng của Việt Nam. Hạt sen (liên nhục) bổ tỳ dưỡng tâm; Tâm sen (liên tâm) thanh tâm giáng hỏa.",
+    "medicinal_benefits": "Hạt sen vị ngọt sáp, tính bình giúp bổ tỳ, an thần, ích thận. Tâm sen vị đắng, tính hàn giúp thanh nhiệt giáng hỏa, trấn kinh an thần, hạ huyết áp.",
+    "applications": [
+      "Chè hạt sen long nhãn táo đỏ: Bồi bổ khí huyết, dưỡng tâm an thần cho người suy nhược.",
+      "Trà tâm sen hoa cúc: Trị mất ngủ thể nhiệt, căng thẳng thần kinh, huyết áp cao."
+    ],
+    "safety_cautions": "Tâm sen nên sao vàng hạ thổ nhẹ trước khi pha trà để khử bớt độc tính nhẹ và tính hàn. Người huyết áp tụt sâu cần dùng liều thấp (dưới 4g/ngày)."
+  },
+  {
+    "title": "Cây Chanh (Chanh Ta, Chanh Đào) - Citrus aurantiifolia",
+    "keywords": ["chanh", "chanh đào", "chanh ta", "nước chanh", "citrus aurantiifolia"],
+    "category": "Thảo mộc giải cảm tiêu đờm",
+    "summary": "Chanh là cây ăn quả và cây thuốc dân gian phổ biến. Vỏ giàu tinh dầu limonene sát trùng hô hấp, múi giàu acid citric và vitamin C tự nhiên.",
+    "medicinal_benefits": "Quy kinh Phế, Vị. Sinh tân chỉ khát, khứ thử, tiêu đờm, sát trùng hầu họng, nâng cao hệ miễn dịch.",
+    "applications": [
+      "Chanh đào chưng mật ong đường phèn: Đặc trị ho khan, ho đờm, rát họng, khàn tiếng.",
+      "Nước chanh ấm gừng tươi mật ong (chuẩn 40-50°C): Tăng sức đề kháng, giải cảm lạnh tức thì."
+    ],
+    "safety_cautions": "TUYỆT ĐỐI KHÔNG pha nước cốt chanh vào nước sôi 100°C vì nhiệt độ sôi phá hủy hoàn toàn vitamin C và làm tinh dầu vỏ bị đắng gắt. Trẻ dưới 1 tuổi không dùng mật ong."
+  },
+  {
+    "title": "Húng Chanh (Tần Dày Lá) - Plectranthus amboinicus",
+    "keywords": ["húng chanh", "tần dày lá", "lá tần", "plectranthus amboinicus"],
+    "category": "Kháng sinh thực vật đường hô hấp",
+    "summary": "Húng chanh là loài cỏ thơm lá dày mọng nước có lông mịn. Giàu hoạt chất carvacrol và colein có tác dụng kháng khuẩn mạnh với vi khuẩn phế quản.",
+    "medicinal_benefits": "Quy kinh Phế, Can. Phát tán phong hàn, tiêu đờm, sát trùng vòm họng, giải cảm.",
+    "applications": [
+      "Lá húng chanh hấp đường phèn quất xanh: Cắt cơn ho đờm, đau rát cổ họng cực kỳ nhạy cho cả trẻ nhỏ và người lớn."
+    ],
+    "safety_cautions": "Người có cơ địa dị ứng mùi hương nồng nên dùng liều nhỏ thử phản ứng trước."
+  }
+]

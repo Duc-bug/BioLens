@@ -1,0 +1,105 @@
+[
+  {
+    "title": "Lá Ngón (Cây Rút Ruột, Đoạn Trường Thảo) - Gelsemium elegans",
+    "keywords": [
+      "lá ngón",
+      "đoạn trường thảo",
+      "cây rút ruột",
+      "gelsemium elegans",
+      "cực độc",
+      "ngộ độc lá ngón",
+      "sơ cứu lá ngón"
+    ],
+    "category": "CÂY CỰC ĐỘC - NGUY HIỂM TỬ VONG",
+    "is_toxic": true,
+    "toxic_level": "CỰC KỲ NGUY HIỂM (BẢNG A - TỬ VONG TRONG VÀI GIỜ)",
+    "scientific_name": "Gelsemium elegans (Gardner & Champ.) Benth.",
+    "family": "Họ Hoàng đằng (Loganiaceae / Gelsemiaceae)",
+    "summary": "Lá ngón là loài cây cực độc nguy hiểm số một tại các vùng rừng núi phía Bắc Việt Nam (Hà Giang, Lào Cai, Yên Bái...). Toàn cây chứa các alkaloid cực độc nhóm koumine, gelsemin, gelsenicin phá hủy hệ thần kinh trung ương.",
+    "identification": "Dây leo thân gỗ mềm, nhẵn bóng. Lá mọc đối, hình mũi mác, mép nguyên, mặt bóng nhẵn. HOA MÀU VÀNG TƯƠI HÌNH PHỄU nở rộ từ tháng 5 đến tháng 12. DỄ BỊ HÁI NHẦM VỚI CÂY CHÈ VẰNG, LÁ GIANG HOẶC CÂY DÂY CẮM.",
+    "symptoms": "Triệu chứng xuất hiện rất nhanh chỉ sau 10 đến 30 phút sau khi nuốt phải: Khát nước dữ dội, đau rát hầu họng, hoa mắt chóng mặt, sụp mí mắt (không mở nổi mắt), giãn đồng tử, cơ bắp mềm nhũn liệt vận động, hạ huyết áp, co giật, suy hô hấp cấp và tử vong do liệt cơ hô hấp tim mạch.",
+    "first_aid_protocol": [
+      "BƯỚC 1 - GÂY NÔN TỨC THÌ (trong 30 phút đầu khi nạn nhân còn tỉnh): Dùng ngón tay hoặc cán thìa sạch kích thích sâu vào cuống họng để nạn nhân nôn hết thức ăn và lá ngón ra ngoài.",
+      "BƯỚC 2 - KINH NGHIỆM DÂN GIAN HỖ TRỢ RỬA RUỘT KHẨN CẤP: Cho nạn nhân uống ngay nước giã từ thân cây chuối tiêu non hoặc rau muống sống giã nát vắt lấy bát nước to để hòa loãng độc chất và kích thích nôn tiếp.",
+      "BƯỚC 3 - CHỐNG HẤP THU ĐỘC: Uống than hoạt tính (Activated Charcoal 25-50g) pha nước nếu có sẵn trong tủ thuốc gia đình.",
+      "BƯỚC 4 - CẤP CỨU Y TẾ: ĐƯA NẠN NHÂN ĐẾN PHÒNG CẤP CỨU BỆNH VIỆN GẦN NHẤT NGAY LẬP TỨC để đặt nội khí quản thở máy, rửa dạ dày bằng than hoạt tính và truyền dịch giải độc."
+    ],
+    "safety_cautions": "TUYỆT ĐỐI KHÔNG BAO GIỜ HÁI BẤT KỲ ĐỌT CÂY RỪNG LEO NÀO NẾU CHƯA BIẾT CHÍNH XÁC 100%. Không tự hái lá ngón làm thuốc dưới mọi hình thức."
+  },
+  {
+    "title": "Cây Trúc Đào - Nerium oleander",
+    "keywords": [
+      "trúc đào",
+      "cây trúc đào",
+      "nerium oleander",
+      "độc tim mạch",
+      "oleandrin",
+      "ngộ độc trúc đào"
+    ],
+    "category": "CÂY ĐỘC TIM MẠCH - NGUY HIỂM",
+    "is_toxic": true,
+    "toxic_level": "CỰC ĐỘC TIM MẠCH (TỬ VONG DO NGỪNG TIM)",
+    "scientific_name": "Nerium oleander L.",
+    "family": "Họ Trúc đào (Apocynaceae)",
+    "summary": "Cây cảnh rất phổ biến ở công viên, dải phân cách đường phố Việt Nam vì hoa hồng/đỏ rất đẹp. Toàn bộ thân, lá, hoa, hạt và mủ cây đều chứa glycoside trợ tim cực độc gồm Oleandrin, Neriin, Digitoxigenin.",
+    "identification": "Cây bụi cao 2-5m. Lá mọc vòng 3, phiến lá hẹp dài dày cứng như da, gân phụ chạy song song rất rõ. Hoa mọc thành ngù ở ngọn cành màu hồng, đỏ hoặc trắng. Nhựa cây màu trắng đục dính nhớt.",
+    "symptoms": "Buồn nôn dữ dội, nôn mửa, đau bụng quằn quại, tiêu chảy lẫn máu. Tiếp theo xuất hiện rối loạn nhịp tim nghiêm trọng: Nhịp tim chậm dần (dưới 40 lần/phút), blốc nhĩ thất, rung thất, trụy mạch và ngừng tim đột ngột.",
+    "first_aid_protocol": [
+      "BƯỚC 1: Ngừng ngay việc tiếp xúc; gây nôn nếu vừa nuốt phải trong vòng 1 giờ và bệnh nhân còn hoàn toàn tỉnh táo.",
+      "BƯỚC 2: Cho uống ngay than hoạt tính (1g/kg thể trọng) để gắn kết glycoside tim trong lòng ống tiêu hóa.",
+      "BƯỚC 3: Khẩn cấp đưa tới trung tâm chống độc bệnh viện để theo dõi điện tâm đồ liên tục (ECG), dùng thuốc chống loạn nhịp (Atropin, thuốc kháng thể kháng Fab) và máy khử rung tim."
+    ],
+    "safety_cautions": "CẢNH BÁO: Không bẻ cành trúc đào làm đũa ăn, que xiên thịt nướng; không đốt cành lá trúc đào vì khói độc bay vào mắt mũi họng có thể gây ngộ độc toàn thân."
+  },
+  {
+    "title": "Cà Độc Dược (Mạn Đà La) - Datura metel",
+    "keywords": [
+      "cà độc dược",
+      "mạn đà la",
+      "datura metel",
+      "scopolamine",
+      "atropine",
+      "ảo giác",
+      "ngộ độc cà độc dược"
+    ],
+    "category": "CÂY GÂY LIỆT ĐỐI GIAO CẢM & ẢO GIÁC NGUY HIỂM",
+    "is_toxic": true,
+    "toxic_level": "ĐỘC BẢNG A (GÂY MÊ SẢNG, ẢO GIÁC, LIỆT TIM)",
+    "scientific_name": "Datura metel L.",
+    "family": "Họ Cà (Solanaceae)",
+    "summary": "Cây thân thảo lá to mép lượn sóng, hoa hình loa kèn lớn màu trắng hoặc tím. Toàn cây chứa nồng độ rất cao các alkaloid tropane: Scopolamine, Hyoscyamine và Atropine.",
+    "identification": "Thân tròn màu lục hoặc tím tía. Lá đơn so le, phiến lá lệch không cân đối. Quả hình cầu có nhiều gai nhọn ngắn xung quanh, khi chín nứt toác để lộ nhiều hạt màu nâu vàng.",
+    "symptoms": "Hội chứng kháng cholinergic kinh điển: Miệng khô khát cháy cổ họng, nuốt nghẹn, da đỏ ửng khô nóng không tiết mồ hôi, ĐỒNG TỬ GIÃN CỰC ĐẠI mất phản xạ ánh sáng, nhìn mờ, ảo thị nhìn thấy ma quỷ quái vật, nói lảm nhảm, cuồng sảng kích động vật vã, hôn mê co giật.",
+    "first_aid_protocol": [
+      "BƯỚC 1: Giữ nạn nhân trong phòng tối, yên tĩnh, trấn an tinh thần tránh kích động co giật.",
+      "BƯỚC 2: Rửa dạ dày khẩn cấp và dùng than hoạt tính liều lặp lại tại cơ sở y tế.",
+      "BƯỚC 3: Dùng thuốc giải độc đặc hiệu đối kháng thụ thể cholinergic (Physostigmine) dưới sự chỉ định và giám sát chặt chẽ của bác sĩ hồi sức chống độc."
+    ],
+    "safety_cautions": "Tuyệt đối không nghe lời mách bảo truyền miệng lấy lá hoặc hoa cà độc dược cuộn hút như thuốc lá để chữa hen suyễn vì nguy cơ ngộ độc kịch phát dẫn đến tử vong."
+  },
+  {
+    "title": "Cây Mã Tiền - Strychnos nux-vomica",
+    "keywords": [
+      "mã tiền",
+      "hạt mã tiền",
+      "strychnos nux-vomica",
+      "strychnine",
+      "co giật uốn ván",
+      "ngộ độc mã tiền"
+    ],
+    "category": "CÂY CỰC ĐỘC THẦN KINH VẬN ĐỘNG",
+    "is_toxic": true,
+    "toxic_level": "CỰC KỲ NGUY HIỂM (GÂY CO GIẬT TỬ VONG NHƯ UỐN VÁN)",
+    "scientific_name": "Strychnos nux-vomica L.",
+    "family": "Họ Mã tiền (Loganiaceae)",
+    "summary": "Cây gỗ mọc hoang trong rừng nhiệt đới miền Trung và Nam Bộ. Hạt mã tiền hình đĩa dẹt dẹt tròn như cúc áo, chứa hai alkaloid cực độc là Strychnine và Brucine.",
+    "identification": "Hạt hình tròn dẹt, hơi cong queo, đường kính 2-2.5cm, phủ một lớp lông tơ mượt ánh bạc như lụa, vị đắng vô cùng dữ dội.",
+    "symptoms": "Strychnine phong bế thụ thể glycine tại tủy sống khiến phản xạ vận động mất kiểm soát. Chỉ cần một kích thích nhỏ như tiếng động, ánh sáng hay chạm nhẹ vào da cũng kích hoạt cơn co giật toàn thân uốn cong người như cánh cung (opisthotonus), cơ mặt co rúm cười gượng gạo (risus sardonicus), ngạt thở do co cứng cơ lồng ngực tử vong trong trạng thái nạn nhân vẫn hoàn toàn tỉnh táo.",
+    "first_aid_protocol": [
+      "BƯỚC 1: Đặt nạn nhân trong phòng tuyệt đối yên tĩnh, tắt hết đèn, hạn chế tối đa mọi kích thích âm thanh và xúc giác.",
+      "BƯỚC 2: Tuyệt đối không gây nôn thô bạo vì động tác gây nôn sẽ kích thích cơn co giật uốn ván gây cắn lưỡi hoặc nghẹt thở ngay tức khắc.",
+      "BƯỚC 3: Đưa ngay tới bệnh viện cấp cứu để tiêm thuốc an thần chống co giật (Diazepam, Midazolam hoặc Barbiturate) trước khi tiến hành rửa dạ dày êm dịu."
+    ],
+    "safety_cautions": "Rượu ngâm hạt mã tiền CHỈ DÙNG ĐỂ XOA BÓP NGOÀI DA trị đau nhức xương khớp; TUYỆT ĐỐI KHÔNG ĐƯỢC UỐNG DÙ CHỈ MỘT GIỌT NHỎ. Đặt chai rượu mã tiền xa tầm với của người khác và dán nhãn thuốc độc rõ ràng."
+  }
+]
