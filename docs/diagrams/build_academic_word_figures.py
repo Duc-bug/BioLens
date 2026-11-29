@@ -188,14 +188,14 @@ def fig3_bioclip2_architecture(bench: dict) -> None:
     visio_box(
         ax, 2.90, 0.55, 2.25, 1.65,
         "Ma trận Văn bản T",
-        "Biểu diễn ngôn ngữ sinh học\ncho toàn bộ 3.570 loài:\nT ∈ R^(3570 × 768)\n(Zero-Shot Top-1: 78,37%)",
+        f"Biểu diễn ngôn ngữ sinh học\ncho toàn bộ 3.570 loài:\nT ∈ R^(3570 × 768)\n(Zero-Shot Top-1: {fmt_vn(bench['models']['zero_shot_text']['top1Accuracy'])}%)",
         header_fill="#E5E7EB", fs_t=8.0, fs_b=7.3, title_h=0.42
     )
 
     visio_box(
         ax, 5.65, 2.65, 2.65, 1.80,
         "Nhánh dư Tinh chỉnh Đặc trưng",
-        "Dropout(0,08) → FC(768→1536)\n→ BatchNorm1d → GELU\n→ Dropout(0,22) → FC(1536→768)\n→ BatchNorm1d → Δ(x)\nz = L2Norm(x + α·Δ(x)), α = 0,0392",
+        "Dropout(0,15) → FC(768→1536)\n→ BatchNorm1d → GELU\n→ Dropout(0,35) → FC(1536→768)\n→ BatchNorm1d → Δ(x)\nz = L2Norm(x + α·Δ(x)), α = -0,0436",
         header_fill="#D1D5DB", fs_t=8.0, fs_b=7.2, title_h=0.42
     )
     visio_box(
@@ -208,7 +208,7 @@ def fig3_bioclip2_architecture(bench: dict) -> None:
     visio_box(
         ax, 8.80, 1.15, 2.45, 2.75,
         "Đầu phân loại Cosine",
-        f"Logits: s · z · L2Norm(W)^T\n(hệ số tỉ lệ s = 26,0)\n\nHuấn luyện (50 epochs):\n+ 0,50·log(π_c), Mixup (0,25)\nLabel Smoothing (0,06), EMA\n\nKết quả Test (31.201 ảnh):\nTop-1: {fmt_vn(clf_m['top1Accuracy'])}% | Top-5: {fmt_vn(clf_m['top5Accuracy'])}%",
+        f"Logits: s · z · L2Norm(W)^T\n(hệ số tỉ lệ s = 26,0)\n\nHuấn luyện (100 epochs):\n+ 0,50·log(π_c), Mixup (0,30)\nLabel Smoothing (0,06), EMA\n\nKết quả Test ({bench['numTestSamples']:,} ảnh):\nTop-1: {fmt_vn(clf_m['top1Accuracy'])}% | Top-5: {fmt_vn(clf_m['top5Accuracy'])}%",
         header_fill="#CBD5E1", fs_t=8.1, fs_b=7.2, title_h=0.45
     )
 
@@ -314,10 +314,17 @@ def fig5_model_comparison(bench: dict) -> None:
 def fig6_multiscale_and_shots(bench: dict) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.9))
 
+    mf = bench.get("multiscaleMostFrequent", {})
     scales = ["top50", "top100", "top500", "full3570"]
-    s_lbl = ["Top-50\nloài", "Top-100\nloài", "Top-500\nloài", "Toàn bộ\n3.570 loài"]
-    s_t1 = [bench["multiscaleBenchmarks"][s]["bioclip2_classifier"]["top1Accuracy"] for s in scales]
-    s_t5 = [bench["multiscaleBenchmarks"][s]["bioclip2_classifier"]["top5Accuracy"] for s in scales]
+    s_lbl = ["Top-50\nphổ biến", "Top-100\nphổ biến", "Top-500\nphổ biến", "Toàn bộ\n3.570 loài"]
+    s_t1 = [
+        (mf[s]["bioclip2_classifier"]["top1Accuracy"] if s in mf else bench["models"]["bioclip2_classifier"]["top1Accuracy"])
+        for s in scales
+    ]
+    s_t5 = [
+        (mf[s]["bioclip2_classifier"]["top5Accuracy"] if s in mf else bench["models"]["bioclip2_classifier"]["top5Accuracy"])
+        for s in scales
+    ]
 
     x1 = np.arange(4)
     w1 = 0.34

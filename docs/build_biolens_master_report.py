@@ -308,7 +308,7 @@ def build_master_report() -> None:
     cen = m["cosine_centroid"]
     knn = m["weighted_knn"]
     clf = m["bioclip2_classifier"]
-    ms = bench["multiscaleBenchmarks"]
+    ms = {**bench.get("multiscaleMostFrequent", {}), "full3570": bench["models"]}
     hier = bench["hierarchicalAccuracy"]
     sg = bench["shotGroupBreakdown"]
     ood = bench["oodEvaluation"]
@@ -420,7 +420,7 @@ def build_master_report() -> None:
     )
     add_body(
         doc,
-        f"Trên không gian đặc trưng {ext_meta['featureDim']} chiều của BioCLIP 2, đồ án xây dựng đầu phân loại có nhánh dư chuẩn hóa Cosine mang tên BioCLIP2TaxonomicClassifier, trong đó ma trận trọng số {fmt_int(cat_sum['totalActiveSpecies'])} lớp được khởi tạo kết hợp từ biểu diễn văn bản phân cấp GBIF (trọng số 0,35) và tâm cụm ảnh huấn luyện (trọng số 0,65), sau đó huấn luyện 50 vòng lặp với kỹ thuật hiệu chỉnh Logit Adjustment (hệ số 0,50), trộn đặc trưng Mixup, làm mượt nhãn và trung bình trượt hàm mũ (EMA). Thực nghiệm độc lập trên {fmt_int(bench['numTestSamples'])} ảnh kiểm thử cho thấy mô hình đạt độ chính xác Top-1 là {fmt_vn(clf['top1Accuracy'])}%, Top-3 là {fmt_vn(clf['top3Accuracy'])}%, Top-5 là {fmt_vn(clf['top5Accuracy'])}%, Macro-F1 đạt {fmt_vn(clf['macroF1'])}% và Weighted-F1 đạt {fmt_vn(clf['weightedF1'])}%, cao hơn cả ba phương pháp đối chứng trên cùng đặc trưng gồm Zero-Shot Text ({fmt_vn(zs['top1Accuracy'])}%), Cosine Nearest Centroid ({fmt_vn(cen['top1Accuracy'])}%) và Weighted Cosine k-NN ({fmt_vn(knn['top1Accuracy'])}%).",
+        f"Trên không gian đặc trưng {ext_meta['featureDim']} chiều của BioCLIP 2, đồ án xây dựng đầu phân loại có nhánh dư chuẩn hóa Cosine mang tên BioCLIP2TaxonomicClassifier, trong đó ma trận trọng số {fmt_int(cat_sum['totalActiveSpecies'])} lớp được khởi tạo kết hợp từ biểu diễn văn bản phân cấp GBIF (trọng số 0,35) và tâm cụm ảnh huấn luyện (trọng số 0,65), sau đó huấn luyện 100 vòng lặp với kỹ thuật hiệu chỉnh Logit Adjustment (hệ số 0,50), trộn đặc trưng Mixup, làm mượt nhãn và trung bình trượt hàm mũ (EMA). Thực nghiệm độc lập trên {fmt_int(bench['numTestSamples'])} ảnh kiểm thử cho thấy mô hình đạt độ chính xác Top-1 là {fmt_vn(clf['top1Accuracy'])}%, Top-3 là {fmt_vn(clf['top3Accuracy'])}%, Top-5 là {fmt_vn(clf['top5Accuracy'])}%, Macro-F1 đạt {fmt_vn(clf['macroF1'])}% và Weighted-F1 đạt {fmt_vn(clf['weightedF1'])}%, cao hơn cả ba phương pháp đối chứng trên cùng đặc trưng gồm Zero-Shot Text ({fmt_vn(zs['top1Accuracy'])}%), Cosine Nearest Centroid ({fmt_vn(cen['top1Accuracy'])}%) và Weighted Cosine k-NN ({fmt_vn(knn['top1Accuracy'])}%).",
     )
     add_body(
         doc,
@@ -666,7 +666,7 @@ def build_master_report() -> None:
     add_h2(doc, "3.3. Thiết kế đầu phân loại BioCLIP2TaxonomicClassifier và các mốc đối chứng")
     add_body(
         doc,
-        "Hình 3 mô tả chi tiết cấu trúc toán học của đầu phân loại chính thức BioCLIP2TaxonomicClassifier được cài đặt trong tệp models/ml_classifiers.py. Mục tiêu của thiết kế này là vừa giữ nguyên cấu trúc hình học tốt sẵn có của BioCLIP 2 ở thời điểm khởi đầu, vừa cho phép mô hình điều chỉnh nhẹ ranh giới phân lớp dựa trên 248.310 ảnh thực địa Việt Nam.",
+        "Hình 3 mô tả chi tiết cấu trúc toán học của đầu phân loại chính thức BioCLIP2TaxonomicClassifier được cài đặt trong tệp models/ml_classifiers.py. Mục tiêu của thiết kế này là vừa giữ nguyên cấu trúc hình học tốt sẵn có của BioCLIP 2 ở thời điểm khởi đầu, vừa cho phép mô hình điều chỉnh nhẹ ranh giới phân lớp dựa trên 235.505 ảnh thực địa Việt Nam.",
     )
     add_figure(
         doc,
@@ -677,7 +677,7 @@ def build_master_report() -> None:
 
     add_body(
         doc,
-        "Với vector đặc trưng ảnh đầu vào x ∈ R^768, nhánh biến đổi dư (residual branch) đi qua chuỗi lớp: Dropout(0,08) → Linear(768 → 1536) → BatchNorm1d(1536) → GELU → Dropout(0,22) → Linear(1536 → 768) → BatchNorm1d(768) để sinh ra vector hiệu chỉnh Δ(x). Đặc trưng sau tinh chỉnh z được tính bằng kết nối tắt có hệ số học được α (res_alpha):",
+        "Với vector đặc trưng ảnh đầu vào x ∈ R^768, nhánh biến đổi dư (residual branch) đi qua chuỗi lớp: Dropout(0,15) → Linear(768 → 1536) → BatchNorm1d(1536) → GELU → Dropout(0,35) → Linear(1536 → 768) → BatchNorm1d(768) để sinh ra vector hiệu chỉnh Δ(x). Đặc trưng sau tinh chỉnh z được tính bằng kết nối tắt có hệ số học được α (res_alpha):",
     )
     add_formula(
         doc,
@@ -686,7 +686,7 @@ def build_master_report() -> None:
     )
     add_body(
         doc,
-        f"Việc khởi tạo α = 0,0 đảm bảo tại bước đầu tiên, z trùng khớp hoàn toàn với đặc trưng gốc x của BioCLIP 2 (sau 50 vòng lặp huấn luyện, hệ số α hội tụ tự nhiên về giá trị {fmt_vn(res_alpha_val, 4)}). Tiếp theo, thay vì khởi tạo ngẫu nhiên ma trận trọng số phân loại W ∈ R^(3570 × 768), hệ thống kết hợp trực tiếp ma trận văn bản T từ công thức (3.2) và ma trận tâm cụm trung bình ảnh huấn luyện C:",
+        f"Việc khởi tạo α = 0,0 đảm bảo tại bước đầu tiên, z trùng khớp hoàn toàn với đặc trưng gốc x của BioCLIP 2 (sau 100 vòng lặp huấn luyện, hệ số α hội tụ tự nhiên về giá trị {fmt_vn(res_alpha_val, 4)}). Tiếp theo, thay vì khởi tạo ngẫu nhiên ma trận trọng số phân loại W ∈ R^(3570 × 768), hệ thống kết hợp trực tiếp ma trận văn bản T từ công thức (3.2) và ma trận tâm cụm trung bình ảnh huấn luyện C:",
     )
     add_formula(
         doc,
@@ -715,11 +715,11 @@ def build_master_report() -> None:
             ["1. Zero-Shot Text", "Logits = 26,0 · x · T^T (0 ảnh huấn luyện)", "Đo chất lượng gốc của không gian ảnh - chữ BioCLIP 2"],
             ["2. Cosine Nearest Centroid", "Logits = 26,0 · x · C^T (tâm trung bình chuẩn hóa L2)", "Mốc cơ sở tham số tối thiểu dựa trên tâm cụm ảnh"],
             ["3. Weighted Cosine k-NN", "k = 21, trọng số exp(24,0 · (s_j - s_1)) · w_c, w_c ∝ N_c^(-0,15)", "Mốc phi tham số dựa trên láng giềng cục bộ"],
-            ["Nhánh dư của Classifier", "768 → 1536 → 768; Dropout 0,08 và 0,22; α_0 = 0,0 (học ra 0,0392)", "Tinh chỉnh nhẹ đặc trưng thực địa, chống quá khớp"],
+            ["Nhánh dư của Classifier", f"768 → 1536 → 768; Dropout 0,15 và 0,35; α_0 = 0,0 (học ra {fmt_vn(res_alpha_val, 4)})", "Tinh chỉnh nhẹ đặc trưng thực địa, chống quá khớp"],
             ["Khởi tạo trọng số lớp W_0", "L2Norm(0,35 · T + 0,65 · C); hệ số tỉ lệ Cosine s = 26,0", "Bổ sung thông tin phân loại học GBIF cho loài ít ảnh"],
-            ["Tối ưu & Lịch tốc độ học", "AdamW (lr = 1,8×10^-3, weight_decay = 2,5×10^-4), CosineLR 50 epochs", "Hội tụ ổn định với kích thước lô batch_size = 1.024"],
-            ["Tăng cường & Điều chuẩn", "Feature Mixup (xác suất 0,25; Beta(0,2; 0,2)), Label Smoothing 0,06", "Làm trơn biên quyết định giữa các loài gần gũi"],
-            ["Logit Adjustment & EMA", "τ = 0,50 (chỉ cộng khi huấn luyện); EMA decay = 0,995 (từ epoch 10)", "Cân bằng lớp đuôi dài và ổn định trọng số kiểm thử"],
+            ["Tối ưu & Lịch tốc độ học", "AdamW (lr = 1,8×10^-3, weight_decay = 3,5×10^-4), CosineLR 100 epochs", "Hội tụ ổn định với kích thước lô batch_size = 1.024"],
+            ["Tăng cường & Điều chuẩn", "Feature Mixup (xác suất 0,30; Beta(0,2; 0,2)), Label Smoothing 0,06", "Làm trơn biên quyết định giữa các loài gần gũi"],
+            ["Logit Adjustment & EMA", "τ = 0,50 (chỉ cộng khi huấn luyện); EMA decay = 0,996 (từ epoch 15)", "Cân bằng lớp đuôi dài và ổn định trọng số kiểm thử"],
         ],
         col_widths_cm=[4.3, 6.5, 5.2],
         left_cols={0, 1, 2},
@@ -742,7 +742,7 @@ def build_master_report() -> None:
     )
     add_bullet(
         doc,
-        f"Hệ thống kiểm tra đồng thời hai điều kiện: (i) Độ tương đồng Cosine lớn nhất giữa vector ảnh x và 3.570 tâm cụm loài phải đạt tối thiểu ngưỡng vận hành tính theo chặn dưới 3,5 độ lệch chuẩn của tập ảnh thực vật Validation (0,8946 - 3,5 × 0,0424 = 0,7462, cao hơn mức hiệu chuẩn tổng hợp {fmt_vn(ood['calibratedCosineThreshold'], 4)}); và (ii) Điểm logit cực đại từ BioCLIP2TaxonomicClassifier phải đạt tối thiểu 6,5 (MaxLogit ≥ 6,5) để loại bỏ các dự đoán có phân phối xác suất phẳng, thiếu độ tin cậy.",
+        f"Hệ thống kiểm tra đồng thời hai điều kiện: (i) Độ tương đồng Cosine lớn nhất giữa vector ảnh x và 3.570 tâm cụm loài phải đạt tối thiểu ngưỡng vận hành tính theo chặn dưới 3,5 độ lệch chuẩn của tập ảnh thực vật Validation ({fmt_vn(ood['inDistMeanCosine'], 4)} - 3,5 × {fmt_vn(ood['inDistStdCosine'], 4)} = {fmt_vn(ood['inDistMeanCosine'] - 3.5 * ood['inDistStdCosine'], 4)}, cao hơn mức hiệu chuẩn tổng hợp {fmt_vn(ood['calibratedCosineThreshold'], 4)}); và (ii) Điểm logit cực đại từ BioCLIP2TaxonomicClassifier phải đạt tối thiểu 6,5 (MaxLogit ≥ 6,5) để loại bỏ các dự đoán có phân phối xác suất phẳng, thiếu độ tin cậy.",
         bold_prefix="Tầng 2 - Ngưỡng Cosine thực vật & MaxLogit (STAGE_2_OPENSET_THRESHOLD): ",
     )
 
@@ -754,37 +754,37 @@ def build_master_report() -> None:
     add_h2(doc, "4.1. Môi trường thực nghiệm và độ đo đánh giá")
     add_body(
         doc,
-        f"Quá trình trích xuất đặc trưng và huấn luyện được thực hiện trên máy chủ GPU hỗ trợ CUDA ở chế độ bán chính xác FP16. Theo nhật ký thực nghiệm (extraction_meta.json), việc trích xuất 310.647 ảnh với 2 góc nhìn lật ngang qua BioCLIP 2 (ViT-L/14 @ 224×224) hoàn tất trong {fmt_vn(ext_meta['extractionTimeSeconds'])} giây (~71,25 phút), đạt thông lượng trung bình {fmt_vn(ext_meta['throughputImagesPerSec'])} ảnh/giây. Bước huấn luyện đầu phân loại BioCLIP2TaxonomicClassifier trong 50 vòng lặp trên 248.310 mẫu mất {fmt_vn(clf['trainTimeSec'])} giây (~5,28 phút).",
+        f"Quá trình trích xuất đặc trưng và huấn luyện được thực hiện trên máy chủ GPU hỗ trợ CUDA ở chế độ bán chính xác FP16. Theo nhật ký thực nghiệm (extraction_meta.json), việc trích xuất 310.647 ảnh với 2 góc nhìn lật ngang qua BioCLIP 2 (ViT-L/14 @ 224×224) hoàn tất trong {fmt_vn(ext_meta['extractionTimeSeconds'])} giây (~71,25 phút), đạt thông lượng trung bình {fmt_vn(ext_meta['throughputImagesPerSec'])} ảnh/giây. Sau khi chia cụm chống trùng lặp (cô lập 24,92% ảnh trùng góc, 0 cặp rò rỉ), bước huấn luyện đầu phân loại BioCLIP2TaxonomicClassifier trong 100 vòng lặp trên {fmt_int(bench['numTrainSamples'])} mẫu mất {fmt_vn(clf['trainTimeSec'])} giây (~{fmt_vn(clf['trainTimeSec']/60.0)} phút).",
     )
     add_body(
         doc,
-        "Để đánh giá khách quan trên bài toán mất cân bằng mẫu, báo cáo sử dụng năm chỉ số chuẩn trên tập Test độc lập (31.201 ảnh): Độ chính xác Top-1, Top-3, Top-5 (tỉ lệ mẫu có nhãn đúng nằm trong 1, 3, 5 dự đoán cao nhất), điểm Macro-F1 (trung bình cộng không trọng số của F1 từng loài, phản ánh nhạy cảm kết quả trên các loài hiếm) và điểm Weighted-F1 (trung bình F1 có trọng số theo số lượng mẫu của mỗi loài), cùng thời gian suy luận của đầu phân loại tính bằng mili-giây trên mỗi ảnh (ms/ảnh).",
+        f"Để đánh giá khách quan trên bài toán mất cân bằng mẫu, báo cáo sử dụng năm chỉ số chuẩn trên tập Test độc lập ({fmt_int(bench['numTestSamples'])} ảnh): Độ chính xác Top-1, Top-3, Top-5 (tỉ lệ mẫu có nhãn đúng nằm trong 1, 3, 5 dự đoán cao nhất), điểm Macro-F1 (trung bình cộng không trọng số của F1 từng loài, phản ánh nhạy cảm kết quả trên các loài hiếm) và điểm Weighted-F1 (trung bình F1 có trọng số theo số lượng mẫu của mỗi loài), cùng thời gian suy luận của đầu phân loại tính bằng mili-giây trên mỗi ảnh (ms/ảnh).",
     )
 
     add_h2(doc, "4.2. Phân tích quá trình hội tụ huấn luyện")
     add_body(
         doc,
-        f"Hình 4 biểu diễn đường cong giảm hàm mất mát huấn luyện và diễn biến độ chính xác trên tập Validation (31.136 ảnh) qua 50 vòng lặp. Ngay tại vòng lặp thứ nhất, nhờ khởi tạo trọng số kết hợp văn bản GBIF và tâm cụm ảnh, mô hình đã đạt Val Top-1 là {fmt_vn(hist['valTop1'][0])}% và Val Top-5 là {fmt_vn(hist['valTop5'][0])}%. Hàm mất mát giảm đều đặn từ {fmt_vn(hist['trainLoss'][0], 4)} (Epoch 1) xuống {fmt_vn(hist['trainLoss'][9], 4)} (Epoch 10, khi bắt đầu kích hoạt đánh giá bằng trọng số EMA) và đạt {fmt_vn(hist['trainLoss'][-1], 4)} ở Epoch 50.",
+        f"Hình 4 biểu diễn đường cong giảm hàm mất mát huấn luyện và diễn biến độ chính xác trên tập Validation ({fmt_int(bench['numValSamples'])} ảnh) qua 100 vòng lặp. Ngay tại vòng lặp thứ nhất, nhờ khởi tạo trọng số kết hợp văn bản GBIF và tâm cụm ảnh, mô hình đã đạt Val Top-1 là {fmt_vn(hist['valTop1'][0])}% và Val Top-5 là {fmt_vn(hist['valTop5'][0])}%. Hàm mất mát giảm đều đặn từ {fmt_vn(hist['trainLoss'][0], 4)} (Epoch 1) xuống {fmt_vn(hist['trainLoss'][-1], 4)} ở Epoch 100.",
     )
     add_figure(
         doc,
         "docs/diagrams/academic_bw/word_fig4_hoi_tu_huan_luyen.png",
-        "Diễn biến hàm mất mát huấn luyện (a) và độ chính xác Top-1, Top-5 trên tập Validation qua 50 vòng lặp (b)",
+        "Diễn biến hàm mất mát huấn luyện (a) và độ chính xác Top-1, Top-5 trên tập Validation qua 100 vòng lặp (b)",
         width_cm=15.5,
     )
     add_body(
         doc,
-        f"Theo tiêu chí chọn mô hình kết hợp (Val Top-1 + 0,25 × Val Top-5), điểm cực đại đạt được tại Epoch {hist['bestEpoch']} với Val Top-1 = {fmt_vn(hist['bestValTop1'])}% (Val Top-5 = {fmt_vn(hist['valTop5'][39])}%). Khi đem bộ trọng số tại Epoch {hist['bestEpoch']} kiểm tra một lần duy nhất trên tập Test độc lập, độ chính xác đạt {fmt_vn(clf['top1Accuracy'])}% (chênh lệch giữa Validation và Test chỉ là 0,21 điểm phần trăm), cho thấy các kỹ thuật Dropout hai tầng, Feature Mixup và EMA đã kiểm soát tốt hiện tượng quá khớp.",
+        f"Theo tiêu chí chọn mô hình kết hợp (Val Top-1 + 0,25 × Val Top-5), điểm cực đại đạt được tại Epoch {hist['bestEpoch']} với Val Top-1 = {fmt_vn(hist['bestValTop1'])}% (Val Top-5 = {fmt_vn(hist['valTop5'][hist['bestEpoch']-1])}%). Khi đem bộ trọng số tại Epoch {hist['bestEpoch']} kiểm tra một lần duy nhất trên tập Test độc lập, độ chính xác đạt {fmt_vn(clf['top1Accuracy'])}% (chênh lệch giữa Validation và Test chỉ là {fmt_vn(abs(hist['bestValTop1'] - clf['top1Accuracy']))} điểm phần trăm), cho thấy các kỹ thuật Dropout hai tầng (0,15/0,35), Feature Mixup và EMA đã kiểm soát tốt hiện tượng quá khớp.",
     )
 
     add_h2(doc, "4.3. Đối sánh các phương pháp phân loại trên toàn bộ 3.570 loài")
     add_body(
         doc,
-        "Bảng 3 và Hình 5 tổng hợp kết quả định lượng của 4 phương pháp trên cùng tập đặc trưng BioCLIP 2 (768 chiều) đối với toàn bộ 31.201 ảnh kiểm thử thuộc 3.570 loài.",
+        f"Bảng 3 và Hình 5 tổng hợp kết quả định lượng của 4 phương pháp trên cùng tập đặc trưng BioCLIP 2 (768 chiều) đối với toàn bộ {fmt_int(bench['numTestSamples'])} ảnh kiểm thử thuộc 3.570 loài.",
     )
     add_styled_table(
         doc,
-        "Kết quả đánh giá 4 phương pháp phân loại trên toàn bộ 3.570 loài (tập Test: 31.201 ảnh)",
+        f"Kết quả đánh giá 4 phương pháp phân loại trên toàn bộ 3.570 loài (tập Test: {fmt_int(bench['numTestSamples'])} ảnh)",
         ["Phương pháp phân loại", "Top-1 (%)", "Top-3 (%)", "Top-5 (%)", "Macro-F1 (%)", "Weighted-F1 (%)", "Train (s)", "Độ trễ (ms/ảnh)"],
         [
             [
@@ -966,7 +966,7 @@ def build_master_report() -> None:
 
     add_styled_table(
         doc,
-        "Độ chính xác của BioCLIP2TaxonomicClassifier theo 4 bậc phân loại sinh học GBIF (31.201 ảnh Test)",
+        f"Độ chính xác của BioCLIP2TaxonomicClassifier theo 4 bậc phân loại sinh học GBIF ({fmt_int(bench['numTestSamples'])} ảnh Test)",
         ["Bậc phân loại sinh học", "Số lượng đơn vị phân loại", "Top-1 Accuracy (%)", "Top-5 Accuracy (%)"],
         [
             ["Cấp Loài (Species)", "3.570 loài", fmt_vn(hier["speciesLevel"]["top1Accuracy"]), fmt_vn(hier["speciesLevel"]["top5Accuracy"])],
@@ -992,7 +992,7 @@ def build_master_report() -> None:
     add_h2(doc, "4.6. Kiểm định bộ lọc ảnh ngoài miền (OOD) và tốc độ suy luận")
     add_body(
         doc,
-        "Ở Tầng 2 của bộ lọc ảnh ngoài miền, quy trình hiệu chuẩn (models/ml_classifiers.py) đối chiếu phân phối độ tương đồng Cosine lớn nhất tới 3.570 tâm cụm giữa 31.136 ảnh thực vật tập Validation và 2.500 vector ngoại lai tổng hợp (gồm 1.250 vector chuẩn hóa lấy mẫu ngẫu nhiên trên mặt cầu 768 chiều và 1.250 vector tạo bằng cách hoán vị ngẫu nhiên thứ tự các chiều của đặc trưng Validation). Ngưỡng quyết định được xác định tự động bằng trung bình cộng giữa phân vị thứ 3 của tập Validation và phân vị thứ 99,5 của tập ngoại lai tổng hợp.",
+        "Ở Tầng 2 của bộ lọc ảnh ngoài miền, quy trình hiệu chuẩn (models/ml_classifiers.py) đối chiếu phân phối độ tương đồng Cosine lớn nhất tới 3.570 tâm cụm giữa 37.354 ảnh thực vật tập Validation và 2.500 vector ngoại lai tổng hợp (gồm 1.250 vector chuẩn hóa lấy mẫu ngẫu nhiên trên mặt cầu 768 chiều và 1.250 vector tạo bằng cách hoán vị ngẫu nhiên thứ tự các chiều của đặc trưng Validation). Ngưỡng quyết định được xác định tự động bằng trung bình cộng giữa phân vị thứ 3 của tập Validation và phân vị thứ 99,5 của tập ngoại lai tổng hợp.",
     )
 
     add_styled_table(
@@ -1000,10 +1000,10 @@ def build_master_report() -> None:
         "Kết quả hiệu chuẩn và kiểm định bộ lọc OOD Tầng 2 trên tập Validation và mẫu tổng hợp",
         ["Thông số kiểm định OOD Tầng 2", "Giá trị thực nghiệm", "Phạm vi và ý nghĩa kỹ thuật"],
         [
-            ["Trung bình ± ĐLC Cosine ảnh thực vật (Val)", f"{fmt_vn(ood['inDistMeanCosine'], 4)} ± {fmt_vn(ood['inDistStdCosine'], 4)}", "Đo trên 31.136 ảnh thực địa hợp lệ"],
+            ["Trung bình ± ĐLC Cosine ảnh thực vật (Val)", f"{fmt_vn(ood['inDistMeanCosine'], 4)} ± {fmt_vn(ood['inDistStdCosine'], 4)}", "Đo trên 37.354 ảnh thực địa hợp lệ"],
             ["Trung bình ± ĐLC Cosine mẫu ngoại lai tổng hợp", f"{fmt_vn(ood['oodMeanCosine'], 4)} ± {fmt_vn(ood['oodStdCosine'], 4)}", "Đo trên 2.500 vector cầu ngẫu nhiên & hoán vị chiều"],
             ["Ngưỡng Cosine hiệu chuẩn tự động (τ_cal)", fmt_vn(ood["calibratedCosineThreshold"], 4), "Trung bình phân vị P3 (Val) và P99,5 (OOD tổng hợp)"],
-            ["Tỉ lệ chấp nhận ảnh thực vật tại ngưỡng τ_cal", f"{fmt_vn(ood['inDistributionAcceptRate'])}%", "Trên 31.136 ảnh tập Validation"],
+            ["Tỉ lệ chấp nhận ảnh thực vật tại ngưỡng τ_cal", f"{fmt_vn(ood['inDistributionAcceptRate'])}%", "Trên 37.354 ảnh tập Validation"],
             ["Tỉ lệ từ chối mẫu tổng hợp tại ngưỡng τ_cal", f"{fmt_vn(ood['oodRejectionAccuracy'])}%", "Trên 2.500 mẫu ngoại lai tổng hợp"],
             ["Diện tích dưới đường cong ROC trên [0,00; 0,95]", fmt_vn(ood["rocAuc"], 4), "Tính bằng tích phân hình thang trên 80 mốc ngưỡng ≥ 0"],
         ],
@@ -1019,7 +1019,7 @@ def build_master_report() -> None:
     )
     add_body(
         doc,
-        f"Cần giải thích rõ hai điểm kỹ thuật trung thực từ Bảng 7 và Hình 8(a): thứ nhất, mặc dù hai phân phối tách biệt hoàn toàn quanh ngưỡng hiệu chuẩn {fmt_vn(ood['calibratedCosineThreshold'], 4)}, chỉ số ROC-AUC trong tệp báo cáo JSON ghi nhận mức {fmt_vn(ood['rocAuc'], 4)} (thay vì 1,0000) là do lưới 80 mốc ngưỡng quét từ 0,00 đến 0,95; có 1,24% vector ngẫu nhiên có giá trị Cosine cực đại nhỏ hơn 0,00 nên điểm đầu tiên tại ngưỡng 0,00 có FPR = 0,9876. Thứ hai, khi kiểm thử trực tiếp bằng ảnh đời thường trên ứng dụng Web (ảnh chân dung người, ảnh chụp màn hình giao diện, ảnh vật thể hình học và ảnh tối mờ), ngưỡng {fmt_vn(ood['calibratedCosineThreshold'], 4)} vẫn quá thấp so với miền ảnh tự nhiên của BioCLIP 2; do đó ở môi trường vận hành Web, hệ thống áp dụng đồng thời ngưỡng năng lượng PCA 64 chiều (subspaceEnergy ≥ 0,62), ngưỡng Cosine chặn dưới 3,5 độ lệch chuẩn (0,7462) và ngưỡng MaxLogit ≥ 6,5. Kiểm thử thực tế với bộ ngưỡng này từ chối 5/5 mẫu ngoài miền (gồm ảnh người với subspaceEnergy = 0,525–0,542 và MaxLogit = 5,17–5,35) trong khi vẫn chấp nhận 40/40 ảnh thực vật và nấm ngẫu nhiên từ bộ dữ liệu (subspaceEnergy = 0,719–0,901; MaxLogit ≥ 7,39).",
+        f"Cần giải thích rõ hai điểm kỹ thuật trung thực từ Bảng 7 và Hình 8(a): thứ nhất, mặc dù hai phân phối tách biệt hoàn toàn quanh ngưỡng hiệu chuẩn {fmt_vn(ood['calibratedCosineThreshold'], 4)}, chỉ số ROC-AUC trong tệp báo cáo JSON ghi nhận mức {fmt_vn(ood['rocAuc'], 4)} (thay vì 1,0000) là do lưới 80 mốc ngưỡng quét từ 0,00 đến 0,95; có 1,24% vector ngẫu nhiên có giá trị Cosine cực đại nhỏ hơn 0,00 nên điểm đầu tiên tại ngưỡng 0,00 có FPR = 0,9876. Thứ hai, khi kiểm thử trực tiếp bằng ảnh đời thường trên ứng dụng Web (ảnh chân dung người, ảnh chụp màn hình giao diện, ảnh vật thể hình học và ảnh tối mờ), ngưỡng {fmt_vn(ood['calibratedCosineThreshold'], 4)} vẫn quá thấp so với miền ảnh tự nhiên của BioCLIP 2; do đó ở môi trường vận hành Web, hệ thống áp dụng đồng thời ngưỡng năng lượng PCA 64 chiều (subspaceEnergy ≥ 0,62), ngưỡng Cosine chặn dưới 3,5 độ lệch chuẩn (0,7553) và ngưỡng MaxLogit ≥ 6,5. Kiểm thử thực tế với bộ ngưỡng này từ chối 5/5 mẫu ngoài miền (gồm ảnh người với subspaceEnergy = 0,525–0,542 và MaxLogit = 5,17–5,35) trong khi vẫn chấp nhận 40/40 ảnh thực vật và nấm ngẫu nhiên từ bộ dữ liệu (subspaceEnergy = 0,719–0,901; MaxLogit ≥ 7,39).",
     )
 
     add_h2(doc, "4.7. Đối chiếu bối cảnh với các nghiên cứu liên quan")
@@ -1187,7 +1187,7 @@ def build_master_report() -> None:
     )
     add_bullet(
         doc,
-        f"Chuyển đổi sang kiến trúc đơn mô hình nền sinh học BioCLIP 2 (ViT-L/14, 768 chiều) kết hợp đầu phân loại có nhánh dư BioCLIP2TaxonomicClassifier khởi tạo từ văn bản phân loại GBIF và tâm cụm ảnh. Mô hình đạt {fmt_vn(clf['top1Accuracy'])}% Top-1, {fmt_vn(clf['top5Accuracy'])}% Top-5 và {fmt_vn(clf['weightedF1'])}% Weighted-F1 trên 31.201 ảnh kiểm thử độc lập, đồng thời đạt {fmt_vn(hier['familyLevel']['top1Accuracy'])}% ở cấp Họ thực vật.",
+        f"Chuyển đổi sang kiến trúc đơn mô hình nền sinh học BioCLIP 2 (ViT-L/14, 768 chiều) kết hợp đầu phân loại có nhánh dư BioCLIP2TaxonomicClassifier khởi tạo từ văn bản phân loại GBIF và tâm cụm ảnh. Mô hình đạt {fmt_vn(clf['top1Accuracy'])}% Top-1, {fmt_vn(clf['top5Accuracy'])}% Top-5 và {fmt_vn(clf['weightedF1'])}% Weighted-F1 trên 37.788 ảnh kiểm thử độc lập, đồng thời đạt {fmt_vn(hier['familyLevel']['top1Accuracy'])}% ở cấp Họ thực vật.",
     )
     add_bullet(
         doc,
