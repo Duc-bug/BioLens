@@ -88,7 +88,7 @@ class DynamicKnowledgeEngine(metaclass=SingletonMeta):
             except Exception as e:
                 logger.warning(f"Lỗi khi đọc file tri thức {file_path.name}: {e}")
 
-        logger.info(f"✅ DynamicKnowledgeEngine đã nạp thành công {len(self._documents)} mục tri thức từ {self.knowledge_dir}")
+        logger.info(f"DynamicKnowledgeEngine đã nạp thành công {len(self._documents)} mục tri thức từ {self.knowledge_dir}")
         return len(self._documents)
 
     def _add_document(self, doc: Dict[str, Any], source: str):

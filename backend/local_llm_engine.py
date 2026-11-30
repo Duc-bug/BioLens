@@ -77,7 +77,7 @@ class LocalAIEngine:
             self._is_ready = True
             return True
 
-        logger.info(f"⚡ Đang khởi động Local Ollama Server với kho mô hình tại: {DEFAULT_MODELS_DIR}...")
+        logger.info(f"Đang khởi động Local Ollama Server với kho mô hình tại: {DEFAULT_MODELS_DIR}...")
         env = os.environ.copy()
         env["OLLAMA_MODELS"] = DEFAULT_MODELS_DIR
 
@@ -94,11 +94,11 @@ class LocalAIEngine:
             for _ in range(12):
                 time.sleep(0.5)
                 if self.is_running():
-                    logger.info("✅ Local Ollama Server đã sẵn sàng phục vụ!")
+                    logger.info("Local Ollama Server đã sẵn sàng phục vụ!")
                     self._is_ready = True
                     return True
         except Exception as exc:
-            logger.warning(f"⚠️ Không thể tự khởi động Ollama: {exc}")
+            logger.warning(f"Không thể tự khởi động Ollama: {exc}")
 
         return self.is_running()
 
@@ -107,7 +107,7 @@ class LocalAIEngine:
         if not self.ensure_server_running():
             return False
 
-        logger.info(f"🔥 Đang nạp trước mô hình {model} vào GPU VRAM...")
+        logger.info(f"Đang nạp trước mô hình {model} vào GPU VRAM...")
         try:
             payload = {
                 "model": model,
@@ -125,11 +125,11 @@ class LocalAIEngine:
             # Nâng timeout lên 120s để nạp các mô hình lớn như qwen3.8:27b an toàn, không bị timeout
             with urllib.request.urlopen(req, timeout=120) as resp:
                 if resp.status == 200:
-                    logger.info(f"✅ Mô hình {model} đã nạp sẵn trong VRAM GPU.")
+                    logger.info(f"Mô hình {model} đã nạp sẵn trong VRAM GPU.")
                     self._is_ready = True
                     return True
         except Exception as exc:
-            logger.warning(f"⚠️ Làm ấm mô hình thất bại: {exc}")
+            logger.warning(f"Làm ấm mô hình thất bại: {exc}")
         return False
 
     def generate(
@@ -205,7 +205,7 @@ class LocalAIEngine:
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 if resp.status != 200:
-                    logger.warning(f"⚠️ Ollama HTTP status: {resp.status}")
+                    logger.warning(f"Ollama HTTP status: {resp.status}")
                     return None
                 result = json.loads(resp.read().decode("utf-8"))
                 raw = result.get("response", "").strip()
@@ -224,7 +224,7 @@ class LocalAIEngine:
         except Exception as exc:
             import traceback
             traceback.print_exc()
-            logger.warning(f"⚠️ Lỗi sinh câu trả lời từ Local LLM: {exc}")
+            logger.warning(f"Lỗi sinh câu trả lời từ Local LLM: {exc}")
             return None
 
     def get_status(self) -> Dict[str, Any]:

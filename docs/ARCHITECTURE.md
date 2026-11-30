@@ -1,6 +1,6 @@
 # Tài liệu Kiến trúc Hệ thống & Cơ sở Toán học — BioLens Vietnam
 
-Tài liệu này mô tả luồng xử lý đầu-cuối, các công thức toán học của mô hình nền sinh học **BioCLIP 2**, đầu phân loại tinh chỉnh **`BioCLIP2TaxonomicClassifier`**, **Bộ lọc từ chối ảnh ngoài miền 2 tầng (`TwoStageOODFilter`)** và **Mô-đun gợi ý dược thiện có kiểm soát an toàn** trong dự án **BioLens Vietnam**.
+Tài liệu này mô tả luồng xử lý đầu-cuối, các công thức toán học của mô hình sinh học **BioCLIP 2**, đầu phân loại tinh chỉnh **`BioCLIP2TaxonomicClassifier`**, **Bộ lọc từ chối ảnh ngoài miền 2 tầng (`TwoStageOODFilter`)** và **Mô-đun gợi ý dược thiện có kiểm soát an toàn** trong dự án **BioLens Vietnam**.
 
 ---
 
@@ -10,7 +10,7 @@ Tài liệu này mô tả luồng xử lý đầu-cuối, các công thức toá
 flowchart TD
     A["Ảnh đầu vào (Camera WebRTC / Upload File)"] --> B["Tầng 0: Chất lượng ảnh (Độ nét Laplacian >= 18,0, Độ sáng 15-250, Tương phản >= 7,5)"]
     B -- "Ảnh quá mờ / tối / lóa" --> R0["Từ chối nhận diện (Trả thông báo chất lượng ảnh)"]
-    B -- "Đạt chuẩn" --> C["Mô hình nền BioCLIP 2 (ViT-L/14 @ 224x224, 2-View Flip TTA, FP16)"]
+    B -- "Đạt chuẩn" --> C["BioCLIP 2 (ViT-L/14 @ 224x224, 2-View Flip TTA, FP16)"]
     C --> D1["Vector đặc trưng ảnh chuẩn hóa L2: x (768 chiều)"]
     C --> D2["Xác suất ngữ nghĩa Zero-Shot trên 11 câu mô tả miền"]
     D1 --> E["Tầng 1: Ngữ nghĩa Zero-Shot & Năng lượng PCA 64D (subspaceEnergy >= 0,62)"]

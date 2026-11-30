@@ -1,17 +1,15 @@
-# 🍲 BÁO CÁO KHOA HỌC & KỸ THUẬT: HỆ THỐNG GỢI Ý DƯỢC THIỆN & TRÀ DƯỠNG SINH THÔNG MINH (BIOLENS NUTRACEUTICAL RECOMMENDER)
+# BÁO CÁO KỸ THUẬT: HỆ THỐNG GỢI Ý DƯỢC THIỆN & TRÀ DƯỠNG SINH (BIOLENS NUTRACEUTICAL RECOMMENDER)
 
-**Dự án:** BioLens / BioLens-X — Nhận diện Đa dạng Sinh học Thực vật Dược liệu Việt Nam Quy mô Lớn  
-**Bộ dữ liệu nền tảng:** `VietMediSpecies2026` — **3,570 loài thực vật có ảnh thực tế / 310,647 ảnh thực địa / 4,799 bản ghi chuẩn GBIF**  
-**Chuẩn hướng tới:** IEEE Access / Springer / Đồ án môn Học máy và Ứng dụng (Machine Learning & Applications)  
-**Ngày hoàn thiện:** Tháng 10/2026  
+**Dự án:** BioLens Vietnam — Nhận diện Thực vật và Nấm Dược liệu Việt Nam Quy mô Lớn  
+**Bộ dữ liệu:** `VietMediSpecies2026` — **3.570 loài thực vật và nấm có ảnh thực tế / 310.647 ảnh thực địa / 4.799 bản ghi chuẩn GBIF**  
 
 ---
 
-## 📌 TÓM TẮT (ABSTRACT)
+## TÓM TẮT (ABSTRACT)
 
-Báo cáo này công bố thiết kế và hiện thực hóa thành công module **"Gợi ý Dược thiện & Trà Dưỡng sinh Bổ dưỡng" (Safe-Constrained Nutraceutical & Functional Diet Recommender System)** tích hợp trực tiếp vào hệ thống BioLens. Khác với các hệ thống tra cứu tĩnh hoặc mô hình gợi ý thương mại đơn thuần, module này giải quyết bài toán phức hợp giao thoa giữa **Thị giác Máy tính (Computer Vision)**, **Dược học Cổ truyền (Pharmacognosy)** và **Triết lý Dược thực đồng nguyên (Medicine and Food Homology - MFH)** trên quy mô toàn diện **3,570 loài thực vật dược liệu Việt Nam**. 
+Báo cáo này mô tả thiết kế và cài đặt module **"Gợi ý Dược thiện & Trà Dưỡng sinh" (Safe-Constrained Nutraceutical & Functional Diet Recommender System)** tích hợp trực tiếp vào hệ thống BioLens. Module kết hợp giữa **Thị giác Máy tính (Computer Vision)**, **Dược học Cổ truyền (Pharmacognosy)** và nguyên lý **Dược thực đồng nguyên (Medicine and Food Homology - MFH)** trên toàn bộ **3.570 loài thực vật và nấm dược liệu Việt Nam**. 
 
-Hệ thống hoạt động dựa trên cơ chế bảo vệ an toàn 4 tầng (4-Tier Safety Architecture), tự động chặn **100.0% nguy cơ ngộ độc** đối với 179 loài thảo mộc kịch độc, đồng thời cung cấp các công thức chế biến định lượng theo gram ($g$) cho **2,074 loài dược thực đồng nguyên**, cá nhân hóa theo **12 thể trạng sức khỏe Y học Cổ truyền** và kiểm soát triệt để ma trận cấm kỵ tương tác giữa thảo dược và thực phẩm hàng ngày.
+Hệ thống hoạt động theo cơ chế bảo vệ an toàn 4 tầng (4-Tier Safety Architecture), chặn gợi ý chế biến đối với **176 loài thảo mộc và nấm có độc**, phân loại **158 loài thuộc nhóm thực phẩm/trà/gia vị** cùng **3.236 loài chỉ dùng làm thuốc chuyên khoa**, cá nhân hóa theo **12 nhóm triệu chứng sức khỏe** và kiểm soát các cặp cấm kỵ tương tác giữa thảo dược và thực phẩm.
 
 ---
 
@@ -36,17 +34,17 @@ Tuy nhiên, việc đưa thảo dược vào ẩm thực tiềm ẩn những r�
                                           ▼
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │  TẦNG 1: BỘ LỌC AN TOÀN ĐỘC TÍNH NGHIÊM NGẶT (STRICT TOXICITY GATEKEEPER)        │
-│  - Quét 100% cơ sở dữ liệu đối chiếu với 16 Chi kịch độc & Từ điển độc tính      │
-│  - Phát hiện 179 loài cực độc -> KÍCH HOẠT BÁO ĐỘNG ĐỎ & CHẶN GỢI Ý 100%         │
+│  - Đối chiếu toàn bộ danh mục với 16 chi có độc và từ điển độc tính              │
+│  - Phát hiện 176 loài có độc -> HIỂN THỊ CẢNH BÁO ĐỎ & KHÔNG SINH GỢI Ý          │
 └─────────────────────────────────────────┬────────────────────────────────────────┘
                                           │ (Chỉ cho phép loài An toàn đi tiếp)
                                           ▼
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │  TẦNG 2: PHÂN CẤP DƯỢC THỰC ĐỒNG NGUYÊN (MFH TAXONOMY CLASSIFICATION)           │
-│  - CULINARY_TONIC: Canh hầm, súp tiềm, cháo dưỡng sinh (344 loài)                │
-│  - BEVERAGE_INFUSION: Trà thảo mộc, nước hãm giải nhiệt (149 loài)              │
-│  - SPICE_AROMATIC: Gia vị kích thích tiêu hóa & tinh dầu thơm (1,581 loài)       │
-│  - MEDICINAL_ONLY: Thuốc điều trị chuyên khoa có kiểm soát (1,317 loài)         │
+│  - CULINARY_TONIC: Canh hầm, súp tiềm, cháo dưỡng sinh (44 loài)                 │
+│  - BEVERAGE_INFUSION: Trà thảo mộc, nước hãm giải nhiệt (58 loài)                │
+│  - SPICE_AROMATIC: Gia vị & thảo mộc thơm (56 loài)                              │
+│  - MEDICINAL_ONLY: Thuốc điều trị chuyên khoa có kiểm soát (3.236 loài)          │
 └─────────────────────────────────────────┬────────────────────────────────────────┘
                                           │
                                           ▼
@@ -70,18 +68,18 @@ Tuy nhiên, việc đưa thảo dược vào ẩm thực tiềm ẩn những r�
 
 ## 3. THỐNG KÊ TOÀN DIỆN TRÊN BỘ DỮ LIỆU VIETMEDISPECIES2026 (3,570 LOÀI)
 
-Sau khi chạy pipeline quét chuyên sâu (`scripts/build_nutraceutical_registry.py`), hệ thống đã phân lớp thành công 100% dữ liệu:
+Sau khi chạy script xây dựng danh mục (`scripts/build_nutraceutical_registry.py`), toàn bộ 3.570 loài được phân vào 5 nhóm:
 
 | Phân hạng Ẩm thực & Dược tính | Mã định danh hệ thống | Số lượng loài | Tỷ lệ (%) | Ý nghĩa Ứng dụng Thực tiễn |
 | :--- | :--- | :---: | :---: | :--- |
-| **Cực độc / Nguy hiểm cấm ăn uống** | `TOXIC_FORBIDDEN` | **179** | 5.0% | Bị chặn tuyệt đối. Khi nhận diện ra loài này, hệ thống hiển thị cảnh báo tử vong/ngộ độc màu đỏ. |
-| **Dược liệu Chuyên khoa** | `MEDICINAL_ONLY` | **1,317** | 36.9% | Dược tính mạnh, chỉ dùng làm thuốc theo đơn của bác sĩ YHCT, không dùng ẩm thực đại trà. |
-| **Dược thực đồng nguyên (Canh/Cháo)** | `CULINARY_TONIC` | **344** | 9.6% | Thảo dược bổ dưỡng cao, dùng nấu canh tiềm gà ác, sườn heo, nấu cháo dưỡng sinh. |
-| **Trà Thảo mộc & Giải nhiệt** | `BEVERAGE_INFUSION` | **149** | 4.2% | Hoa, lá, thảo mộc thanh mát dùng hãm trà uống hàng ngày giúp an thần, mát gan, hạ sốt. |
-| **Gia vị & Thảo mộc Thơm** | `SPICE_AROMATIC` | **1,581** | 44.3% | Chứa tinh dầu tự nhiên, kích thích tỳ vị, làm ấm tiêu hóa, hỗ trợ khử mùi thực phẩm. |
-| **TỔNG CỘNG** | — | **3,570** | **100.0%** | **Toàn bộ bộ dữ liệu đã được số hóa tri thức ẩm thực.** |
+| **Cực độc / Nguy hiểm cấm ăn uống** | `TOXIC_FORBIDDEN` | **176** | 4,9% | Bị chặn tuyệt đối. Khi nhận diện ra loài này, hệ thống hiển thị cảnh báo ngộ độc màu đỏ. |
+| **Dược liệu Chuyên khoa** | `MEDICINAL_ONLY` | **3.236** | 90,6% | Chỉ dùng làm thuốc theo chỉ định chuyên môn, không gợi ý dùng ẩm thực đại trà. |
+| **Trà Thảo mộc & Giải nhiệt** | `BEVERAGE_INFUSION` | **58** | 1,6% | Hoa, lá, thảo mộc dùng hãm trà hỗ trợ thanh nhiệt, an thần. |
+| **Gia vị & Thảo mộc Thơm** | `SPICE_AROMATIC` | **56** | 1,6% | Chứa tinh dầu tự nhiên, dùng làm gia vị thực phẩm. |
+| **Dược thực đồng nguyên (Canh/Cháo)** | `CULINARY_TONIC` | **44** | 1,2% | Thảo dược dùng nấu canh hầm, cháo dưỡng sinh. |
+| **TỔNG CỘNG** | — | **3.570** | **100,0%** | **Toàn bộ 3.570 loài đã được phân nhóm kiểm soát an toàn.** |
 
-> ✨ **Điểm nổi bật:** Có tổng cộng **2,074 loài** có thể ứng dụng trực tiếp vào đời sống ẩm thực hàng ngày với công thức định lượng chi tiết.
+> **Lưu ý:** Trong 158 loài thuộc nhóm thực phẩm/trà/gia vị, hiện có 70 loài đã có công thức chế biến chi tiết và 88 loài còn lại đang tiếp tục bổ sung.
 
 ---
 
@@ -115,19 +113,19 @@ Hệ thống đã trải qua quy trình thẩm định thuật toán và kiểm 
 3. **Test loài kịch độc (Lá ngón - *Gelsemium elegans*, GBIF #4020282):**
    - Xác nhận `isSafe = False`.
    - Cảnh báo: `DANGER_CRITICAL` — `"CÂY CÓ ĐỘC — CẤM ĂN UỐNG"`.
-   - Tỷ lệ công thức sinh ra: **0 công thức (Chặn 100%)**.
+   - Số công thức sinh ra: **0 công thức** (chặn gợi ý chế biến).
 4. **Test truy vấn theo triệu chứng ("mất ngủ", "nóng trong"):**
    - Trả về danh sách ứng viên có điểm tương quan cao nhất (*Muồng đen, Muồng trâu, Tâm sen...*).
 5. **Test kiểm soát cấm kỵ (Contraindication Constraint Test):**
-   - Thảo dược nhóm Sâm tự động gắn cờ cảnh báo: *Tuyệt đối không ăn cùng Củ cải trắng và Trà đặc*.
+   - Thảo dược nhóm Sâm tự động gắn cờ cảnh báo: *Không dùng cùng Củ cải trắng và Trà đặc*.
 
-**Kết quả kiểm thử:** Đạt **100% tỷ lệ chính xác** trên các ca thử nghiệm an toàn và tương thích.
+**Kết quả kiểm thử:** Các ca kiểm thử an toàn và tương thích nêu trên đều trả về kết quả đúng như thiết kế.
 
 ---
 
 ## 6. HƯỚNG DẪN TÍCH HỢP REST API
 
-Hệ thống cung cấp 4 endpoint REST API chuẩn hóa tại [`backend/routes.py`](file:///e:/VietMediSpecies2026/BioLens/backend/routes.py):
+Hệ thống cung cấp 4 endpoint REST API chuẩn hóa tại `backend/routes.py`:
 
 ### 1. Gợi ý theo loài vừa nhận diện
 ```http
@@ -168,9 +166,9 @@ GET /api/nutraceutical/profile/{species_key}
 
 ## 7. ĐÓNG GÓP CHO BÀI BÁO KHOA HỌC (SCIENTIFIC NOVELTY)
 
-Trong bản thảo bài báo quốc tế gửi IEEE/Springer ([`Paper/04_IEEE_MANUSCRIPT_DRAFT.md`](file:///e:/VietMediSpecies2026/Paper/04_IEEE_MANUSCRIPT_DRAFT.md)), module này đóng vai trò là **Đóng góp ứng dụng thực tiễn thứ 4 (Section V-C: Safe-Constrained Nutraceutical Recommendation System)**:
-- Nâng tầm bài toán Fine-grained Classification đơn thuần thành một **Hệ sinh thái AI Y sinh học hoàn chỉnh**.
-- Đề xuất phương pháp **Dual-gated Safe Recommendation**: Kết hợp bộ lọc độ nét quang học (IQA) + Bộ lọc OOD ở tầng thị giác, với Bộ lọc Độc tính Dược học (Toxicity Gate) ở tầng ẩm thực, tạo thành một quy trình đầu mối (end-to-end) hoàn toàn khép kín và an toàn cho người dùng cuối.
+Trong báo cáo tổng hợp của đề tài, module này đóng vai trò là **phần mở rộng ứng dụng thực tiễn (Safe-Constrained Nutraceutical Recommendation System)**:
+- Mở rộng bài toán phân loại ảnh thực vật/nấm sang tra cứu thông tin và cảnh báo an toàn sử dụng.
+- Kết hợp bộ lọc chất lượng ảnh (IQA) + Bộ lọc OOD ở tầng thị giác với Bộ lọc Độc tính (Toxicity Gate) ở tầng tra cứu, giảm rủi ro hiển thị gợi ý sai cho loài có độc.
 
 ---
-*Báo cáo được thực hiện bởi Antigravity AI Assistant và Đội ngũ Nghiên cứu Dự án BioLens Vietnam.*
+*Nhóm nghiên cứu dự án BioLens Vietnam — Trường Đại học Văn Lang.*

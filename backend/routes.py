@@ -75,7 +75,7 @@ async def identify_uploaded_image(
                 nutra = get_nutra_engine()
                 result["nutraceutical"] = nutra.recommend_for_species(str(sp_key))
             except Exception as nutra_err:
-                print(f"⚠️ [NutraInference] Lỗi lấy thông tin ẩm thực: {nutra_err}")
+                print(f"[NutraInference] Lỗi lấy thông tin ẩm thực: {nutra_err}")
 
     return result
 

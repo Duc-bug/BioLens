@@ -182,16 +182,16 @@ def generate_recipes_for_species(sp_data: Dict[str, Any], grade: str, matched_go
 
 def build_full_nutraceutical_registry():
     """Hàm chính quét toàn bộ 3,570 loài và xuất JSON registry."""
-    print("🌿 Đang đọc cơ sở tri thức 3,570 loài từ:", SPECIES_KNOWLEDGE_PATH)
+    print("Đang đọc cơ sở tri thức 3,570 loài từ:", SPECIES_KNOWLEDGE_PATH)
     if not SPECIES_KNOWLEDGE_PATH.exists():
-        print(f"❌ Không tìm thấy file {SPECIES_KNOWLEDGE_PATH}!")
+        print(f"Không tìm thấy file {SPECIES_KNOWLEDGE_PATH}!")
         return
 
     with open(SPECIES_KNOWLEDGE_PATH, "r", encoding="utf-8") as f:
         species_knowledge: Dict[str, Any] = json.load(f)
 
     total_species = len(species_knowledge)
-    print(f"📌 Đã tải thành công {total_species} loài.")
+    print(f"Đã tải thành công {total_species} loài.")
 
     registry: Dict[str, Any] = {}
     stats = {
@@ -242,16 +242,16 @@ def build_full_nutraceutical_registry():
         json.dump(registry, f, ensure_ascii=False, indent=2)
 
     print("\n" + "="*60)
-    print("🎉 HOÀN THÀNH XÂY DỰNG NUTRACEUTICAL REGISTRY!")
-    print(f"📂 Đã lưu tại: {OUTPUT_REGISTRY_PATH}")
-    print(f"📊 Thống kê toàn diện trên {total_species} loài:")
-    print(f"  - 🚫 {GRADE_TOXIC_FORBIDDEN} (Cực độc / Cấm ăn uống): {stats[GRADE_TOXIC_FORBIDDEN]} loài")
-    print(f"  - 💊 {GRADE_MEDICINAL_ONLY} (Dược liệu chuyên khoa): {stats[GRADE_MEDICINAL_ONLY]} loài")
-    print(f"  - 🍵 {GRADE_BEVERAGE_INFUSION} (Trà & Thức uống giải nhiệt): {stats[GRADE_BEVERAGE_INFUSION]} loài")
-    print(f"  - 🍲 {GRADE_CULINARY_TONIC} (Dược thực đồng nguyên - Canh/Cháo/Tiềm): {stats[GRADE_CULINARY_TONIC]} loài")
-    print(f"  - 🌿 {GRADE_SPICE_AROMATIC} (Gia vị & Hương liệu): {stats[GRADE_SPICE_AROMATIC]} loài")
+    print("HOÀN THÀNH XÂY DỰNG NUTRACEUTICAL REGISTRY!")
+    print(f"Đã lưu tại: {OUTPUT_REGISTRY_PATH}")
+    print(f"Thống kê toàn diện trên {total_species} loài:")
+    print(f"  - {GRADE_TOXIC_FORBIDDEN} (Cực độc / Cấm ăn uống): {stats[GRADE_TOXIC_FORBIDDEN]} loài")
+    print(f"  - {GRADE_MEDICINAL_ONLY} (Dược liệu chuyên khoa): {stats[GRADE_MEDICINAL_ONLY]} loài")
+    print(f"  - {GRADE_BEVERAGE_INFUSION} (Trà & Thức uống giải nhiệt): {stats[GRADE_BEVERAGE_INFUSION]} loài")
+    print(f"  - {GRADE_CULINARY_TONIC} (Dược thực đồng nguyên - Canh/Cháo/Tiềm): {stats[GRADE_CULINARY_TONIC]} loài")
+    print(f"  - {GRADE_SPICE_AROMATIC} (Gia vị & Hương liệu): {stats[GRADE_SPICE_AROMATIC]} loài")
     total_safe = stats[GRADE_BEVERAGE_INFUSION] + stats[GRADE_CULINARY_TONIC] + stats[GRADE_SPICE_AROMATIC]
-    print(f"  ✨ Tổng số loài có công thức Dược thiện ứng dụng trực tiếp: {total_safe} loài.")
+    print(f"  Tổng số loài có công thức Dược thiện ứng dụng trực tiếp: {total_safe} loài.")
     print("="*60 + "\n")
 
 
